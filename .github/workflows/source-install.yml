@@ -1,0 +1,42 @@
+name: Build from the source distribution
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_tag:
+        required: true
+        type: string
+      sdist_sha256:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CANDIDATE_TAG: ${{ inputs.candidate_tag }}
+      SDIST_SHA256: ${{ inputs.sdist_sha256 }}
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download and verify the exact source archive
+        shell: bash
+        run: |
+          [[ "$CANDIDATE_TAG" == distribution-candidate-* ]]
+          gh release download "$CANDIDATE_TAG" --repo "$GITHUB_REPOSITORY" --pattern 'pypims_subgrid-0.1.0.tar.gz'
+          python -c 'import hashlib,os; from pathlib import Path; assert hashlib.sha256(Path("pypims_subgrid-0.1.0.tar.gz").read_bytes()).hexdigest()==os.environ["SDIST_SHA256"]'
+      - name: Compile the CPU backend without a CUDA toolkit
+        run: |
+          python -m pip install cmake==3.27.9 pybind11==2.10.4 setuptools wheel
+          python -m pip wheel pypims_subgrid-0.1.0.tar.gz --no-deps --no-build-isolation --wheel-dir built-source
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-build-${{ matrix.os }}
+          path: built-source/*.whl
