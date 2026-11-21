@@ -50,6 +50,9 @@ pypims-subgrid info
 
 The tested research tools are MSVC/CUDA 12.9 on the RTX 5080 workstation and GCC 10.5/CUDA 12.8 on RTX 3090 school nodes. New 0.1.0 binaries have separate acceptance. A Linux wheel must pass its glibc/symbol gate before being called compatible with glibc 2.17 HPC. Otherwise use the frozen site environment or source build. `info` reports actual native paths and hashes. Its `available` value describes importable native code, with `availability_scope=native_module` and `device_probe_performed=false`; it does not assert that a GPU was allocated. The solver checks allocated devices at execution. Portable GNU/Linux wheels explicitly enable `PYPIMS_STATIC_CXX_RUNTIME=ON` at link time and retain the GCC runtime notices; ordinary source builds keep that option off by default. Run outside a source tree to avoid shadowing installed modules.
 
+
+The Linux conda CUDA target uses `__cuda>=12.2` for the RTX 3090 SASS path; the corresponding accepted research-node record has driver 535.104.05. Windows CUDA packages target `__cuda>=12.9`. These are driver-capability requirements, distinct from the CUDA 12.8/12.9 build toolkits. The latest native GPU hardware acceptance remains required before publication. CUDA minor-version compatibility has feature and PTX limits; the compiled sm_86 SASS path is essential on the older driver, while RTX 5080 requires a Blackwell-capable driver. The package does not install or update NVIDIA drivers. See [NVIDIA minor-version compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/minor-version-compatibility.html).
+
 ## Synthetic smoke
 
 Choose a new output directory each time. Ratio one tests the ordinary grid; ratio two tests SGS. The expected final depth is 0.01 m, with relative mass residual at most 1e-6.

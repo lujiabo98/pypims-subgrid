@@ -8,6 +8,10 @@ on:
       bundle_sha256:
         required: true
         type: string
+      platform:
+        type: choice
+        default: all
+        options: [all, linux, windows]
 permissions:
   contents: read
 jobs:
@@ -15,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-2022]
+        os: ${{ fromJSON(inputs.platform == 'linux' && '["ubuntu-22.04"]' || inputs.platform == 'windows' && '["windows-2022"]' || '["ubuntu-22.04","windows-2022"]') }}
         python: ['3.10', '3.11']
     runs-on: ${{ matrix.os }}
     env:
@@ -23,7 +27,7 @@ jobs:
       CANDIDATE_TAG: ${{ inputs.candidate_tag }}
       BUNDLE_SHA256: ${{ inputs.bundle_sha256 }}
       TEST_PYTHON: ${{ matrix.python }}
-      CONDA_OVERRIDE_CUDA: '12.9'
+      CONDA_OVERRIDE_CUDA: ${{ matrix.os == 'ubuntu-22.04' && '12.2' || '12.9' }}
       CONDA_OVERRIDE_GLIBC: '2.17'
     defaults:
       run:
@@ -63,7 +67,7 @@ jobs:
       - name: Build conda packages from the same native bytes
         run: |
           python scripts/conda_recipe.py --wheel selected-wheels/pypims_subgrid-*.whl --output recipe-cpu
-          CUDA_MIN=12.8
+          CUDA_MIN=12.2
           if [[ "$RUNNER_OS" == Windows ]]; then CUDA_MIN=12.9; fi
           python scripts/conda_recipe.py --wheel selected-wheels/pypims_subgrid_cuda12-*.whl --output recipe-cuda --cuda-min "$CUDA_MIN"
           python -c "import sys; from conda_build.cli.main_build import execute; sys.exit(execute())" recipe-cpu --override-channels -c conda-forge --output-folder conda-artifacts
