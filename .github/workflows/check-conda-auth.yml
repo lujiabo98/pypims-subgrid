@@ -1,0 +1,28 @@
+name: Check Anaconda publication identity without uploading
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  identity:
+    runs-on: ubuntu-22.04
+    environment: anaconda
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install anaconda-client==1.16.0
+      - name: Verify the token owner without printing credentials
+        env:
+          ANACONDA_API_TOKEN: ${{ secrets.ANACONDA_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json,os
+          from binstar_client.utils import get_server_api
+          token=os.environ['ANACONDA_API_TOKEN']
+          if not token:raise RuntimeError('The protected environment secret is empty')
+          account=get_server_api(token=token).user()
+          del token
+          if account.get('login')!='lujiabo98':raise RuntimeError('The publication owner differs')
+          print(json.dumps(dict(authenticated_owner='lujiabo98',status='identity_verified',scope='read-only; no upload or permission changes')))
+          PY
