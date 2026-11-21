@@ -1,0 +1,10 @@
+* text=auto
+*.sh text eol=lf
+*.slurm text eol=lf
+*.png binary
+
+# Preserve inherited source bytes, including historical whitespace.
+# 保留继承源码字节及历史空白，避免无关重排。
+pypims/lib/** -whitespace
+pypims/apps/** -whitespace
+pypims/IO/** -whitespace

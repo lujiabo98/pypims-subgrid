@@ -1,0 +1,10 @@
+{
+  "version": "0.1.0",
+  "status": "preparing",
+  "pypi_owner": "lujiabo98",
+  "testpypi_owner": "lujiabo98",
+  "anaconda_owner": "lujiabo98",
+  "cpu_project": "pypims-subgrid",
+  "cuda_project": "pypims-subgrid-cuda12",
+  "numerical_baseline": "80d00736cc9865b47a1f7cc71e2b6ae740c39d3e"
+}

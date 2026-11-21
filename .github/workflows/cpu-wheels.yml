@@ -1,0 +1,31 @@
+name: CPU wheel candidates
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-22.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install cibuildwheel==2.23.3
+      - run: python -m cibuildwheel --output-dir wheelhouse
+        env:
+          CIBW_BUILD: cp310-* cp311-*
+          CIBW_ARCHS_LINUX: x86_64
+          CIBW_ARCHS_WINDOWS: AMD64
+          CIBW_SKIP: '*musllinux* *win32* *i686*'
+          CIBW_MANYLINUX_X86_64_IMAGE: manylinux2014
+          CIBW_ENVIRONMENT: PYPIMS_DISTRIBUTION=cpu
+          CIBW_BEFORE_BUILD: python -m pip install cmake ninja pybind11==2.10.4
+          CIBW_TEST_COMMAND: python -c "from pypims import flood; assert flood.backend_info('cpu')['available']"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpu-${{ matrix.os }}
+          path: wheelhouse/*.whl

@@ -1,0 +1,74 @@
+"""Public interface, provenance, reconstruction and budget failure tests.
+公开接口、来源、重构与质量账本失败路径测试。
+"""
+import csv
+import json
+from pathlib import Path
+import sys
+import tempfile
+import types
+import unittest
+from unittest import mock
+import numpy as np
+from pypims import flood
+from pypims.carlisle import mass_budget, run_case
+from pypims.postprocess import initial_depth,metric
+
+
+class PublicContracts(unittest.TestCase):
+    def test_cpu_request_does_not_import_cuda(self):
+        native=types.SimpleNamespace(__version__=flood.__version__,run_cpu=lambda case,n:(case,n))
+        with mock.patch.object(flood.importlib,'import_module',return_value=native) as load:
+            self.assertEqual(flood.run_cpu('/new',3),('/new',3))
+            load.assert_called_once_with('pypims._flood_cpu')
+
+    def test_mismatch_rejected(self):
+        with mock.patch.object(flood.importlib,'import_module',return_value=types.SimpleNamespace(__version__='wrong')):
+            with self.assertRaisesRegex(RuntimeError,'mismatch'):
+                flood.run('/new')
+
+    def test_missing_cuda_is_explicit(self):
+        error=ModuleNotFoundError("missing",name='pypims_subgrid_cuda')
+        with mock.patch.object(flood.importlib,'import_module',side_effect=error):
+            with self.assertRaisesRegex(RuntimeError,'cuda12'):
+                flood.run_mgpus('/new')
+
+    def test_case_argument_rejections_before_files(self):
+        for kwargs in [dict(backend='cpu',devices=[0]),dict(backend='gpu',threads=1),
+                       dict(backend='gpu',devices=[0,1]),dict(backend='mgpu',devices=[0,0]),
+                       dict(backend='cpu',threads=-1),dict(duration=901)]:
+            with self.subTest(kwargs=kwargs),self.assertRaises(ValueError):
+                run_case('/missing','/missing',25,'/never-created',**kwargs)
+
+    def test_initial_seed_volume(self):
+        z=np.array([[0.,1.],[2.,3.]])
+        result=initial_depth(z,np.array([[.5]]),2)
+        self.assertAlmostEqual(float(result.sum()),2.,places=12)
+        np.testing.assert_allclose(result,np.array([[1.5,.5],[0.,0.]]),atol=1e-12)
+
+    def test_metric_bias_and_nodata(self):
+        ref=np.array([1.,0.,np.nan]);pred=np.array([.5,.1,9.])
+        result=metric(ref,pred,np.array([True,True,True]))
+        self.assertEqual(result['cells'],2);self.assertEqual(result['bias_sg_minus_hf_m'],-.5)
+        self.assertEqual(result['csi'],.5)
+
+    def test_ledger_mass_and_negative_failures(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            case=Path(tmp);(case/'output').mkdir();p=case/'output/mass_balance.csv'
+            row=dict(time_s=100,volume_m3=64,boundary_in_m3=0,boundary_out_m3=0,rain_m3=64,
+                     infiltration_m3=0,sewer_m3=0,clipping_m3=0,min_h_after_advection_m=0,
+                     cells_negative_volume=0,cumulative_balance_residual_m3=0)
+            def save():
+                with p.open('w',newline='') as f:
+                    w=csv.DictWriter(f,fieldnames=list(row));w.writeheader();w.writerow(row)
+            save();self.assertTrue(mass_budget(case,100)['passed'])
+            row['cells_negative_volume']=1;save()
+            with self.assertRaisesRegex(RuntimeError,'Negative-volume'):
+                mass_budget(case,100)
+            row['cells_negative_volume']=0;row['time_s']=99;save()
+            with self.assertRaisesRegex(RuntimeError,'Incomplete'):
+                mass_budget(case,100)
+
+
+if __name__=='__main__':
+    unittest.main()

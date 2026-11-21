@@ -1,0 +1,44 @@
+# Carlisle data and evaluation
+
+[简体中文](carlisle.zh-CN.md) · [Operations](operations.md)
+
+The frozen example compares independent 5 m HF with 25/50/100/200 m SGS (5/10/20/40 times coarsening). The event is 245700 s with 274 saved frames at 900 s, CFL 0.0625, 1000 hydraulic levels, Manning n=0.055, 0.03 m wet threshold and SG−HF bias. Physics, source support and observation offsets remain frozen.
+
+| Grid m | Coarsening | Common-domain maximum-depth RMSE m | HF-wet bias SG−HF m | Maximum-extent CSI |
+|---|---:|---:|---:|---:|
+| 25 | 5 | 0.149563 | -0.112905 | 0.925269 |
+| 50 | 10 | 0.223999 | -0.298982 | 0.882169 |
+| 100 | 20 | 0.497515 | -0.791647 | 0.783485 |
+| 200 | 40 | 0.765613 | -1.210391 | 0.645789 |
+
+These are accepted research-baseline HF comparisons, not yet new 0.1.0 binary acceptance. Independent stage observations are evaluated separately and retain their legacy datum limitations. Large DEM, HF and observation datasets are not redistributed by the code license; obtain permitted data separately and verify their hashes. The repository's synthetic smoke requires no external research data.
+
+## Input manifest
+
+The bundle contains `Coarse_25m/input` through `Coarse_200m/input`. Its manifest contains one entry for every input file, with relative path and SHA256. The runner checks all selected input files before copying; table levels must be 1000. Provide a new case directory for each run.
+
+```json
+{"files": [{"path": "Coarse_25m/input/mesh/DEM.txt", "sha256": "SHA256_OF_FILE"}]}
+```
+
+The example is schematic: a real manifest must list every input, including tables, fields, forcing and numerical configuration.
+
+## Reference manifest
+
+Paths are relative to the manifest directory unless absolute. A real `hf_frames` list contains every time 0, 900, …, 245700; the abbreviated example below is not a runnable reference. DEM must be the original 5 m grid and points must preserve Name/X/Y and the original 18 IDs.
+
+```json
+{
+  "dem": {"path": "geometry/Carlisle_5m.asc", "sha256": "SHA256_OF_FILE"},
+  "points": {"path": "geometry/validation_locations.csv", "sha256": "SHA256_OF_FILE"},
+  "hf_frames": [{"time_s": 0, "path": "hf/h_0.asc", "sha256": "SHA256_OF_FILE"}]
+}
+```
+
+Evaluation uses the frozen top 600×920 fine pixels. Fine reconstruction is max(eta−fine DEM,0), with volume-conserving initial seeds and genuine missing coverage. No edge padding is introduced. Maximum maps use the same 274 saved instants as HF. All original 18 points receive depth hydrographs, peaks and peak times. Figures, numeric arrays and source hashes are exported together.
+
+## Optional observations
+
+A separate manifest contains hashed `stations` (CSV name/X/Y), `series` (mapping each station name to a hashed EA-qualified CSV), `time_zero` and `datum_offsets_m`. Frozen time zero is 2005-01-07 00:00:00. Offsets are Sheepmount 6.934 m, Botcherby Bridge 12.612 m and Denton Holme 13.326 m. Some offsets derive from historical plots, not a certified gauge-datum survey. Observation conclusions remain conditional on those offsets. Without this manifest, observation metrics are explicitly skipped.
+
+Use the [operations commands](operations.md) for CPU, single GPU, N GPU and paired-language postprocessing. Historical dissertation HF−SG bias has the opposite sign to the formal SG−HF convention.
