@@ -59,6 +59,7 @@ jobs:
           cd pip-check
           conda run -n pip-test pypims-subgrid info > both-info.json
           conda run -n pip-test python -c "from pypims import flood; assert flood.backend_info('cpu')['available']; assert flood.backend_info('cuda')['available']"
+          conda run -n pip-test python ../scripts/verify_installed_wheels.py --wheels ../selected-wheels --output native-bytes.json
       - name: Build conda packages from the same native bytes
         run: |
           python scripts/conda_recipe.py --wheel selected-wheels/pypims_subgrid-*.whl --output recipe-cpu
@@ -79,6 +80,7 @@ jobs:
           conda run -n conda-test pypims-subgrid smoke --backend cpu --threads 2 --ratio 1 --case grid
           conda run -n conda-test pypims-subgrid smoke --backend cpu --threads 2 --ratio 2 --case subgrid
           conda run -n conda-test python -c "from pypims import flood; assert flood.backend_info('cpu')['available']; assert flood.backend_info('cuda')['available']"
+          conda run -n conda-test python ../scripts/verify_installed_wheels.py --wheels ../selected-wheels --output native-bytes.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

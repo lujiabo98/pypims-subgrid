@@ -21,7 +21,7 @@ def main():
     if len(licenses)!=1:raise ValueError('Expected the original GPL license in the wheel')
     source_url=w.as_uri()
     lines=['package:','  name: '+name,'  version: 0.1.0','source:','  url: '+source_url,'  sha256: '+sha,
-           'build:','  number: 0','  string: py'+match[1]+'_'+('cuda12' if cuda else 'cpu')+'_0',
+           'build:','  number: 0','  binary_relocation: false','  string: py'+match[1]+'_'+('cuda12' if cuda else 'cpu')+'_0',
            '  script: "{{ PYTHON }} -m pip install --no-deps --no-index --no-build-isolation '+w.name+'"',
            'requirements:','  host:','    - python '+py,'    - pip','  run:']
     lines+=['    - '+s for s in requirements]
