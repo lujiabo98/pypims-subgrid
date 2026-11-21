@@ -1,4 +1,4 @@
-name: Publish accepted distributions
+name: Publish accepted CPU distributions
 on:
   workflow_dispatch:
     inputs:
@@ -35,7 +35,7 @@ jobs:
       - name: Stage wheel and sdist files only
         run: |
           mkdir registry
-          find accepted -type f \( -name '*.whl' -o -name '*.tar.gz' \) -exec cp {} registry/ \;
+          find accepted -type f \( -name 'pypims_subgrid-*.whl' -o -name 'pypims_subgrid-*.tar.gz' \) -exec cp {} registry/ \;
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: registry

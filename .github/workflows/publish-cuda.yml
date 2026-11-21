@@ -1,0 +1,42 @@
+name: Publish accepted CUDA distributions
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_run_id:
+        description: Accepted artifact workflow run ID
+        required: true
+      registry:
+        type: choice
+        options: [testpypi, pypi]
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-22.04
+    environment: ${{ inputs.registry }}
+    permissions:
+      id-token: write
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.artifact_run_id }}
+          path: accepted
+          merge-multiple: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/release_gate.py --manifest packaging/acceptance.json --artifacts accepted
+      - name: Stage wheel and sdist files only
+        run: |
+          mkdir registry
+          find accepted -type f \( -name 'pypims_subgrid_cuda12-*.whl' -o -name 'pypims_subgrid_cuda12-*.tar.gz' \) -exec cp {} registry/ \;
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: registry
+          repository-url: ${{ inputs.registry == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
