@@ -17,6 +17,7 @@ def main():
     parser.add_argument('--root',required=True,type=Path)
     parser.add_argument('--tools',required=True,type=Path)
     parser.add_argument('--micromamba',required=True,type=Path)
+    parser.add_argument('--python-versions',nargs='+',choices=['3.10','3.11'],default=['3.10','3.11'])
     args=parser.parse_args()
     root=args.root.resolve();root.mkdir(parents=True,exist_ok=True)
     source=Path(__file__).resolve().parents[1]
@@ -30,7 +31,7 @@ def main():
         if r.returncode:
             raise RuntimeError('Command failed (%s); see %s'%(r.returncode,run/log))
     try:
-        for version in ('3.10','3.11'):
+        for version in args.python_versions:
             tag='cp'+version.replace('.','');prefix=root/'envs'/tag
             if not (prefix/'python.exe').exists():
                 command([args.micromamba,'create','-y','--root-prefix',root/'mamba','--prefix',prefix,
