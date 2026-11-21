@@ -67,5 +67,5 @@ setup(
     # Retain the upstream IO dependency family verified with v9.
     # 保留 v9 已验证的上游输入输出依赖系列，避免安装不兼容的新主版本。
     install_requires=["pypims-subgrid==" + version["__version__"]] if CUDA else ["numpy>=1.18,<2", "scipy>=1.4,<1.12", "matplotlib>=3.2,<3.9", "imageio",
-                      "pandas>=1.0,<2", "rasterio<1.4.4", "pyshp", "fiona"],
+                      "pandas>=1.0,<2", "rasterio<1.4.4", "pillow<12.3", "pyshp", "fiona"],
 )

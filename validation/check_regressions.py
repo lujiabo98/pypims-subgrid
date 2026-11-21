@@ -71,16 +71,12 @@ def main():
         raise SystemExit((flood.run_mgpus if args.multi else flood.run)(args.run_case))
     out = Path(args.output).resolve()
     out.mkdir(parents=True, exist_ok=False)
-    audit = Path(__file__).resolve().parents[1] / 'audit'
-    if not (audit / 'run_tests.py').exists():
-        audit = Path(flood.__file__).resolve().parents[1] / 'audit'
-    sys.path.insert(0, str(audit))
-    import run_tests as legacy
-    legacy.load = lambda label: (np, IO, flood)
-    specifications = legacy.prepare('installed-package', out / 'single')
+    from cpu_fixtures import prepare
+    specifications = prepare(out / 'single')
     if len(specifications) != 16:
         raise AssertionError('Frozen fixture count changed')
-    report = dict(binary=flood.__file__, binary_sha256=digest(flood.__file__), tests=[], passed=False)
+    binary=flood.backend_info('cuda')['path']
+    report = dict(binary=binary, binary_sha256=digest(binary), tests=[], passed=False)
     for spec in specifications:
         single = Path(spec['folder'])
         (single / 'input/device_setup.dat').write_text(str(args.devices[0]) + '\n')

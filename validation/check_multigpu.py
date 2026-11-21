@@ -255,7 +255,7 @@ def main():
         if process.returncode == 0 or b'Injected partition failure' not in process.stdout:
             raise AssertionError('Failure propagation check failed')
     report = dict(passed=True, tests=records, repeated_run=True, worker_failure_exit=True,
-                  source_binary=flood.__file__, allocated_devices=os.environ.get('CUDA_VISIBLE_DEVICES'))
+                  source_binary=flood.backend_info('cuda')['path'], allocated_devices=os.environ.get('CUDA_VISIBLE_DEVICES'))
     (out / 'results.json').write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
 

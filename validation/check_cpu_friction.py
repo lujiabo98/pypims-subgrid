@@ -10,7 +10,7 @@ def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--source',required=True);p.add_argument('--output',required=True);p.add_argument('--cxx',default='cl' if os.name=='nt' else 'g++');a=p.parse_args()
  src=Path(a.source).resolve();out=Path(a.output).resolve();out.mkdir(parents=True,exist_ok=False)
  fixture=src/'examples/validation/friction_v9.json';cases=json.loads(fixture.read_text());assert len(cases)==7
- exe=out/('friction.exe' if os.name=='nt' else 'friction');cpp=src/'tools/cpu_friction_probe.cc'
+ exe=out/('friction.exe' if os.name=='nt' else 'friction');cpp=src/'validation/cpu_friction_probe.cc'
  includes=sorted(set(p.parent for p in (src/'pypims/lib/include').rglob('*.h')))
  if os.name=='nt':cmd=[a.cxx,'/nologo','/EHsc','/std:c++14','/O2','/fp:strict','/utf-8',str(cpp),'/Fe:'+str(exe)]+['/I'+str(p) for p in includes]
  else:cmd=[a.cxx,'-std=c++14','-O2','-ffp-contract=off',str(cpp),'-o',str(exe)]+['-I'+str(p) for p in includes]

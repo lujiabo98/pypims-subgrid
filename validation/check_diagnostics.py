@@ -61,8 +61,9 @@ def main():
                     raise AssertionError('Local diagnostic switch was not honored')
             results.append(dict(case=name, mode=mode, diagnostics=diagnostics, frames=len(data),
                                 bitwise_equal=True, passed=True))
-    report = dict(passed=True, binary=flood.__file__,
-                  binary_sha256=hashlib.sha256(Path(flood.__file__).read_bytes()).hexdigest(),
+    binary=flood.backend_info('cuda')['path']
+    report = dict(passed=True, binary=binary,
+                  binary_sha256=hashlib.sha256(Path(binary).read_bytes()).hexdigest(),
                   devices=args.devices, tests=results,
                   scope='Mass/local diagnostics on/off; precise output retained in every case for comparison')
     (args.output / 'results.json').write_text(json.dumps(report, indent=2), encoding='utf-8')

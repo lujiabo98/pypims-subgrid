@@ -32,7 +32,7 @@ def backend_info(backend='cpu'):
     kind = 'cpu' if backend == 'cpu' else 'cuda'
     try:
         module = _native(kind)
-    except RuntimeError as error:
+    except (RuntimeError, ImportError, OSError) as error:
         return dict(backend=kind, available=False, version=__version__, error=str(error))
     path = Path(module.__file__).resolve()
     result = dict(backend=kind, available=True, version=__version__, native_module=module.__name__,

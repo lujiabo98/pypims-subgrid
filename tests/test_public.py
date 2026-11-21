@@ -33,6 +33,12 @@ class PublicContracts(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'cuda12'):
                 flood.run_mgpus('/new')
 
+    def test_loader_failure_is_reported_by_info(self):
+        with mock.patch.object(flood.importlib,'import_module',side_effect=ImportError('runtime DLL unavailable')):
+            result=flood.backend_info('cuda')
+        self.assertFalse(result['available'])
+        self.assertIn('runtime DLL unavailable',result['error'])
+
     def test_case_argument_rejections_before_files(self):
         for kwargs in [dict(backend='cpu',devices=[0]),dict(backend='gpu',threads=1),
                        dict(backend='gpu',devices=[0,1]),dict(backend='mgpu',devices=[0,0]),

@@ -43,11 +43,12 @@ def main():
             if not vc.exists():vc=args.tools/'msvc_14_44_sdk22621/MSVC'
             sdk=args.tools/'msvc_14_44_sdk22621/SDK';sdkver='10.0.22621.0';cuda=args.tools/'cuda_12_9_1_build'
             env=dict(os.environ)
+            system_root=Path(os.environ['SystemRoot'])
             # Do not inherit DLL paths from the queue worker's older environment.
             # 不继承队列工作进程旧环境中的 DLL 路径。
             env['PATH']=';'.join(map(str,[prefix/'Library/bin',prefix,prefix/'Scripts',vc/'bin/Hostx64/x64',
                             args.tools/'msvc_14_44_sdk22621/runtime',sdk/'bin'/sdkver/'x64',cuda/'bin',
-                            Path(env['SystemRoot'])/'System32',Path(env['SystemRoot'])]))
+                            system_root/'System32',system_root]))
             env['INCLUDE']=';'.join(map(str,[vc/'include']+[sdk/'Include'/sdkver/x for x in ('ucrt','shared','um','winrt','cppwinrt')]))
             env['LIB']=';'.join(map(str,[vc/'lib/x64',sdk/'Lib'/sdkver/'um/x64',sdk/'Lib'/sdkver/'ucrt/x64',cuda/'lib/x64']))
             env.update(CMAKE_GENERATOR='Ninja',CMAKE_BUILD_PARALLEL_LEVEL='4',CUDA_PATH=str(cuda),

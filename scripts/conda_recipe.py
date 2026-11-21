@@ -13,7 +13,7 @@ def main():
     if cuda and not a.cuda_min:raise ValueError('CUDA recipe requires an explicitly verified --cuda-min')
     py='3.'+match[1][1:];name='pypims-subgrid-cuda12' if cuda else 'pypims-subgrid'
     requirements=['python >='+py+',<'+('3.11' if py=='3.10' else '3.12')]
-    requirements+=['pypims-subgrid ==0.1.0','__cuda >='+a.cuda_min] if cuda else ['numpy >=1.18,<2','scipy >=1.4,<1.12','pandas >=1.0,<2','matplotlib >=3.2,<3.9','rasterio <1.4.4','fiona','imageio','pyshp']
+    requirements+=['pypims-subgrid ==0.1.0','__cuda >='+a.cuda_min] if cuda else ['numpy >=1.18,<2','scipy >=1.4,<1.12','pandas >=1.0,<2','matplotlib >=3.2,<3.9','rasterio <1.4.4','pillow <12.3','fiona','imageio','pyshp']
     out=a.output.resolve();out.mkdir(parents=True,exist_ok=False)
     sha=hashlib.sha256(w.read_bytes()).hexdigest()
     source_url=w.as_uri()

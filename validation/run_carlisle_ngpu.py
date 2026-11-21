@@ -122,7 +122,8 @@ def main():
         p = source / row['path']
         if p.stat().st_size != row['bytes'] or digest(p) != row['sha256']:
             raise ValueError('Frozen research input hash mismatch: ' + str(p))
-    report = dict(binary=flood.__file__, binary_sha256=digest(flood.__file__), duration_s=args.duration,
+    binary=flood.backend_info('cuda')['path']
+    report = dict(binary=binary, binary_sha256=digest(binary), duration_s=args.duration,
                   node=os.environ.get('SLURM_JOB_NODELIST'), job=os.environ.get('SLURM_JOB_ID'),
                   visible_devices=os.environ.get('CUDA_VISIBLE_DEVICES'), devices=args.devices,
                   input_manifest_sha256=digest(source / 'manifest.json'), cfl=.0625, levels=1000, runs=[])

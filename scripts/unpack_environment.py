@@ -31,7 +31,9 @@ def main():
                 if hashlib.sha256((prefix/name).read_bytes()).digest()!=hashlib.sha256(archive.read(name)).digest():
                     raise ValueError('Existing relocation entrypoint changed: '+name)
         else:archive.extractall(prefix)
-    env=dict(os.environ);env['PATH']=';'.join(map(str,[prefix,prefix/'Library/bin',prefix/'Scripts']))+';'+env['PATH']
+    env=dict(os.environ)
+    system_root=Path(os.environ['SystemRoot'])
+    env['PATH']=';'.join(map(str,[prefix/'Library/bin',prefix,prefix/'Scripts',system_root/'System32',system_root]))
     env.pop('PYTHONPATH',None);env.pop('PYTHONHOME',None)
     env.update(CONDA_PREFIX=str(prefix),GDAL_DATA=str(prefix/'Library/share/gdal'),PROJ_LIB=str(prefix/'Library/share/proj'))
     env.pop('GDAL_DRIVER_PATH',None)

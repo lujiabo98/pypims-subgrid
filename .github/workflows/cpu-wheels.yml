@@ -23,7 +23,7 @@ jobs:
           CIBW_ARCHS_WINDOWS: AMD64
           CIBW_SKIP: '*musllinux* *win32* *i686*'
           CIBW_MANYLINUX_X86_64_IMAGE: manylinux2014
-          CIBW_ENVIRONMENT: PYPIMS_DISTRIBUTION=cpu
+          CIBW_ENVIRONMENT: PYPIMS_DISTRIBUTION=cpu PIP_ONLY_BINARY=:all:
           CIBW_BEFORE_BUILD: python -m pip install cmake ninja pybind11==2.10.4 delvewheel
           CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: delvewheel repair --wheel-dir={dest_dir} {wheel}
           CIBW_TEST_COMMAND: python -c "from pypims import flood; assert flood.backend_info('cpu')['available']"

@@ -110,6 +110,10 @@ def run_case(bundle, manifest_path, resolution, case_dir, backend='cpu', threads
     (case/'input/numerics.dat').write_text('0.0625 1e30\n')
     (case/'input/times_setup.dat').write_text('0\n%d\n900\n%d\n'%(duration,duration+900))
     (case/'input/audit_mass_balance.enabled').write_text('1\n')
+    # Formal workflows retain unrounded states and the actual step sequence.
+    # 正式工作流保留未舍入状态与实际时间步，便于严格复核。
+    (case/'input/precise_output.enabled').write_text('1\n')
+    (case/'input/timestep_log.enabled').write_text('1\n')
     if backend == 'gpu':
         (case/'input/device_setup.dat').write_text(str(devices[0])+'\n')
     if backend == 'mgpu':
