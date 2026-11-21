@@ -90,10 +90,18 @@ def run_case(bundle, manifest_path, resolution, case_dir, backend='cpu', threads
         raise ValueError('Resolution already present; choose a new run root')
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
     entries = {r['path']:r['sha256'] for r in manifest['files']}
+    if len(entries)!=len(manifest['files']):
+        raise ValueError('Duplicate paths in the input manifest')
     source = bundle/('Coarse_%dm'%resolution)/'input'
     files = [p for p in sorted(source.rglob('*')) if p.is_file()]
     if not files:
         raise FileNotFoundError(source)
+    # Missing files must fail even when the remaining files all match their hashes.
+    # 即使剩余文件的哈希正确，清单中缺失的文件仍须在计算前拒绝。
+    prefix=source.relative_to(bundle).as_posix()+'/'
+    expected={name for name in entries if name.startswith(prefix)}
+    if expected!={p.relative_to(bundle).as_posix() for p in files}:
+        raise ValueError('Input manifest file set differs from the selected case')
     for p in files:
         if p.is_symlink() or entries.get(p.relative_to(bundle).as_posix()) != digest(p):
             raise ValueError('Input checksum/symlink error: '+str(p))

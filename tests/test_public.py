@@ -12,7 +12,7 @@ import unittest
 from unittest import mock
 import numpy as np
 from pypims import flood
-from pypims.carlisle import mass_budget, run_case
+from pypims.carlisle import digest, mass_budget, run_case
 from pypims.postprocess import initial_depth,metric
 from pypims.cli import main as cli_main
 
@@ -60,6 +60,17 @@ class PublicContracts(unittest.TestCase):
         result=initial_depth(z,np.array([[.5]]),2)
         self.assertAlmostEqual(float(result.sum()),2.,places=12)
         np.testing.assert_allclose(result,np.array([[1.5,.5],[0.,0.]]),atol=1e-12)
+
+    def test_missing_frozen_input_rejected_before_case_creation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);source=root/'bundle/Coarse_25m/input';source.mkdir(parents=True)
+            present=source/'present.dat';present.write_bytes(b'frozen')
+            manifest=root/'manifest.json';manifest.write_text(json.dumps(dict(files=[
+                dict(path='Coarse_25m/input/present.dat',sha256=digest(present)),
+                dict(path='Coarse_25m/input/missing.dat',sha256='0'*64)])))
+            with self.assertRaisesRegex(ValueError,'file set differs'):
+                run_case(root/'bundle',manifest,25,root/'new-case',prepare_only=True)
+            self.assertFalse((root/'new-case').exists())
 
     def test_metric_bias_and_nodata(self):
         ref=np.array([1.,0.,np.nan]);pred=np.array([.5,.1,9.])
