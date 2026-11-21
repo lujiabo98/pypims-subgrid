@@ -102,3 +102,20 @@ pypims-subgrid carlisle postprocess --runs-index /work/carlisle_cpu/results.json
 The CJK font may be omitted if a supported Chinese font is installed. Metrics include maximum-depth RMSE/bias/CSI, per-time wet-union metrics, common-domain storage, and all 18 point peaks/times. Paired figures share the same numeric data. Observed-stage metrics are separate and explicitly skipped without an observation manifest.
 
 SGS h is equivalent depth, not fine depth or universally eta−coarse-bed. Reconstruct fine depth as max(eta−fine-DEM,0), with volume-conserving initial reconstruction and missing coverage preserved. The formal maxima use 274 saved snapshots, not the native every-step maximum.
+
+## Source-build allocation
+
+Use `scripts/build_backend.slurm` for compilation and the production templates for simulations. The build environment must already contain CMake, pybind11 2.10.4, setuptools and wheel. CPU compilation requests no GPU and does not load CUDA; CUDA compilation loads its toolkit on the CPU node. These site module names are examples to verify at your site. Use a distinct wheel directory per component.
+
+```bash
+export SGS_SOURCE=/work/pypims-subgrid
+export SGS_ENV=/work/envs/sgs-build
+export SGS_COMPONENT=cpu
+export SGS_WHEELHOUSE=/work/wheels/cpu-new
+sbatch scripts/build_backend.slurm
+export SGS_COMPONENT=cuda12
+export SGS_WHEELHOUSE=/work/wheels/cuda-new
+sbatch scripts/build_backend.slurm
+```
+
+The template creates wheels, not an accepted numerical release. Install the matching CPU and optional CUDA wheels into a prepared runtime environment; recorded native hashes determine which numerical acceptance applies.

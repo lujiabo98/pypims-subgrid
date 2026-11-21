@@ -102,3 +102,20 @@ pypims-subgrid carlisle postprocess --runs-index /work/carlisle_cpu/results.json
 已安装受支持中文字体时可省略字体路径。指标包括最大水深 RMSE／偏差／CSI、逐时湿域并集指标、共同域储水及完整 18 点峰值／峰现时间。双语图共用相同数值数据。观测水位指标单列，无观测清单时明确跳过。
 
 SGS h 为等效水深，不能当作细水深，也不能普遍当作 eta−粗床高。细水深为 max(eta−细 DEM,0)，初始状态保体积重构，域外缺失保持缺失。正式最大图使用 274 个保存时刻，不替代为原生每步最大值。
+
+## 源码构建作业
+
+使用 `scripts/build_backend.slurm` 编译，使用生产模板运行模拟。构建环境须预装 CMake、pybind11 2.10.4、setuptools 和 wheel。CPU 编译不申请 GPU，也不加载 CUDA；CUDA 编译在 CPU 节点加载工具包。模块名是站点示例，使用前核实。每个组件使用独立的 wheel 输出目录。
+
+```bash
+export SGS_SOURCE=/work/pypims-subgrid
+export SGS_ENV=/work/envs/sgs-build
+export SGS_COMPONENT=cpu
+export SGS_WHEELHOUSE=/work/wheels/cpu-new
+sbatch scripts/build_backend.slurm
+export SGS_COMPONENT=cuda12
+export SGS_WHEELHOUSE=/work/wheels/cuda-new
+sbatch scripts/build_backend.slurm
+```
+
+该模板生成 wheel，不代表数值正式验收。将配套 CPU 及可选 CUDA wheel 安装到已准备的运行环境；以实际原生哈希确认适用的验收证据。
