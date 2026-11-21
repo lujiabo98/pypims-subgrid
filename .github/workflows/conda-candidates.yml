@@ -1,0 +1,90 @@
+name: Install wheels and wrap conda candidates
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_tag:
+        required: true
+        type: string
+      bundle_sha256:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022]
+        python: ['3.10', '3.11']
+    runs-on: ${{ matrix.os }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CANDIDATE_TAG: ${{ inputs.candidate_tag }}
+      BUNDLE_SHA256: ${{ inputs.bundle_sha256 }}
+      TEST_PYTHON: ${{ matrix.python }}
+      CONDA_OVERRIDE_CUDA: '12.9'
+      CONDA_OVERRIDE_GLIBC: '2.17'
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          activate-environment: builder
+          python-version: '3.11'
+          channels: conda-forge
+          channel-priority: strict
+          auto-activate-base: false
+      - name: Install packaging tools
+        run: conda install -y --override-channels -c conda-forge conda-build=24.7.1 anaconda-client
+      - name: Fetch verified private native candidates
+        run: |
+          [[ "$CANDIDATE_TAG" == distribution-candidate-* ]]
+          gh release download "$CANDIDATE_TAG" --repo "$GITHUB_REPOSITORY" --pattern candidate-wheels.zip
+          python scripts/prepare_conda_candidate.py --bundle candidate-wheels.zip --sha256 "$BUNDLE_SHA256" --python "$TEST_PYTHON" --output selected-wheels
+      - name: Fresh wheel installation outside the source tree
+        run: |
+          conda create -y --override-channels -c conda-forge -n pip-test "python=$TEST_PYTHON" pip
+          conda run -n pip-test python -m pip install --only-binary=:all: selected-wheels/pypims_subgrid-*.whl
+          mkdir pip-check
+          cd pip-check
+          conda run -n pip-test pypims-subgrid info > cpu-info.json
+          conda run -n pip-test pypims-subgrid smoke --backend cpu --threads 2 --ratio 1 --case grid
+          conda run -n pip-test pypims-subgrid smoke --backend cpu --threads 2 --ratio 2 --case subgrid
+          cd ..
+          conda run -n pip-test python -m pip install --no-deps selected-wheels/pypims_subgrid_cuda12-*.whl
+          cd pip-check
+          conda run -n pip-test pypims-subgrid info > both-info.json
+          conda run -n pip-test python -c "from pypims import flood; assert flood.backend_info('cpu')['available']; assert flood.backend_info('cuda')['available']"
+      - name: Build conda packages from the same native bytes
+        run: |
+          python scripts/conda_recipe.py --wheel selected-wheels/pypims_subgrid-*.whl --output recipe-cpu
+          CUDA_MIN=12.8
+          if [[ "$RUNNER_OS" == Windows ]]; then CUDA_MIN=12.9; fi
+          python scripts/conda_recipe.py --wheel selected-wheels/pypims_subgrid_cuda12-*.whl --output recipe-cuda --cuda-min "$CUDA_MIN"
+          conda build recipe-cpu --override-channels -c conda-forge --output-folder conda-artifacts
+          conda index conda-artifacts
+          LOCAL_CHANNEL=$(python -c 'from pathlib import Path; print(Path("conda-artifacts").resolve().as_uri())')
+          conda build recipe-cuda --override-channels -c "$LOCAL_CHANNEL" -c conda-forge --output-folder conda-artifacts
+      - name: Fresh conda installation outside the source tree
+        run: |
+          LOCAL_CHANNEL=$(python -c 'from pathlib import Path; print(Path("conda-artifacts").resolve().as_uri())')
+          conda create -y -n conda-test --override-channels -c "$LOCAL_CHANNEL" -c conda-forge "python=$TEST_PYTHON" pypims-subgrid pypims-subgrid-cuda12
+          mkdir conda-check
+          cd conda-check
+          conda run -n conda-test pypims-subgrid info > both-info.json
+          conda run -n conda-test pypims-subgrid smoke --backend cpu --threads 2 --ratio 1 --case grid
+          conda run -n conda-test pypims-subgrid smoke --backend cpu --threads 2 --ratio 2 --case subgrid
+          conda run -n conda-test python -c "from pypims import flood; assert flood.backend_info('cpu')['available']; assert flood.backend_info('cuda')['available']"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conda-${{ matrix.os }}-py${{ matrix.python }}
+          path: |
+            conda-artifacts/**/*.conda
+            conda-artifacts/**/*.tar.bz2
+            pip-check/*.json
+            conda-check/*.json

@@ -48,7 +48,7 @@ Remove-Item Env:PYPIMS_DISTRIBUTION
 pypims-subgrid info
 ```
 
-研究版已测试工具链为 RTX 5080 工作站上的 MSVC/CUDA 12.9，以及学校 RTX 3090 节点上的 GCC 10.5/CUDA 12.8。新 0.1.0 二进制单独验收。Linux wheel 须先通过 glibc／符号检查，才能称为支持 glibc 2.17 HPC；否则使用冻结站点环境或源码构建。`info` 输出实际原生模块路径与哈希。在源码目录外运行，避免遮蔽已安装模块。
+研究版已测试工具链为 RTX 5080 工作站上的 MSVC/CUDA 12.9，以及学校 RTX 3090 节点上的 GCC 10.5/CUDA 12.8。新 0.1.0 二进制单独验收。Linux wheel 须先通过 glibc／符号检查，才能称为支持 glibc 2.17 HPC；否则使用冻结站点环境或源码构建。`info` 输出实际原生模块路径与哈希。其 `available` 表示原生代码可导入，`availability_scope=native_module` 且 `device_probe_performed=false`，并不表示已经分配 GPU；求解器在执行时检查分配设备。便携 GNU/Linux wheel 在链接时显式启用 `PYPIMS_STATIC_CXX_RUNTIME=ON` 并保留 GCC 运行库声明；普通源码构建默认关闭该选项。在源码目录外运行，避免遮蔽已安装模块。
 
 ## 合成冒烟
 

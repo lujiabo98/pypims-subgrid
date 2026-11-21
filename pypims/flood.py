@@ -33,10 +33,12 @@ def backend_info(backend='cpu'):
     try:
         module = _native(kind)
     except (RuntimeError, ImportError, OSError) as error:
-        return dict(backend=kind, available=False, version=__version__, error=str(error))
+        return dict(backend=kind, available=False, availability_scope='native_module', device_probe_performed=False,
+                    version=__version__, error=str(error))
     path = Path(module.__file__).resolve()
     result = dict(backend=kind, available=True, version=__version__, native_module=module.__name__,
-                  path=str(path), sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+                  path=str(path), sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                  availability_scope='native_module',device_probe_performed=False)
     result.update(dict(module.build_info))
     return result
 

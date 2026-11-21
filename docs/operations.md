@@ -48,7 +48,7 @@ Remove-Item Env:PYPIMS_DISTRIBUTION
 pypims-subgrid info
 ```
 
-The tested research tools are MSVC/CUDA 12.9 on the RTX 5080 workstation and GCC 10.5/CUDA 12.8 on RTX 3090 school nodes. New 0.1.0 binaries have separate acceptance. A Linux wheel must pass its glibc/symbol gate before being called compatible with glibc 2.17 HPC. Otherwise use the frozen site environment or source build. `info` reports actual native paths and hashes. Run outside a source tree to avoid shadowing installed modules.
+The tested research tools are MSVC/CUDA 12.9 on the RTX 5080 workstation and GCC 10.5/CUDA 12.8 on RTX 3090 school nodes. New 0.1.0 binaries have separate acceptance. A Linux wheel must pass its glibc/symbol gate before being called compatible with glibc 2.17 HPC. Otherwise use the frozen site environment or source build. `info` reports actual native paths and hashes. Its `available` value describes importable native code, with `availability_scope=native_module` and `device_probe_performed=false`; it does not assert that a GPU was allocated. The solver checks allocated devices at execution. Portable GNU/Linux wheels explicitly enable `PYPIMS_STATIC_CXX_RUNTIME=ON` at link time and retain the GCC runtime notices; ordinary source builds keep that option off by default. Run outside a source tree to avoid shadowing installed modules.
 
 ## Synthetic smoke
 

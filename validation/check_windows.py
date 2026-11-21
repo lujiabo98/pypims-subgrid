@@ -23,7 +23,9 @@ def main():
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--threads',type=int,required=True)
     p.add_argument('--backends',nargs='+',choices=['cpu','gpu'],default=['gpu','cpu'])
+    p.add_argument('--frozen-references',type=Path,help='JSON: grid -> time -> frozen GPU case / 冻结 GPU 窗口路径清单')
     a=p.parse_args()
+    frozen=json.loads(a.frozen_references.read_text(encoding='utf-8')) if a.frozen_references else {}
     if a.coarse is None and a.fine is None:raise ValueError('Explicit frozen window inputs are required')
     a.output.mkdir(parents=True,exist_ok=False);records=[]
     specs=[]
@@ -32,6 +34,7 @@ def main():
                   for dx in (25,50,100,200) for t in (51300,104400,136800,186300)]
     if a.fine:
         specs += [('Fine_5m',t,a.fine/str(t)/'t1/input',False) for t in (0,51300,104400,136800,186300)]
+    expected=len(specs)*sum(len(set([1,a.threads])) if b=='cpu' else 1 for b in a.backends)
     for grid,t,source,sgs in specs:
         hashes={q.relative_to(source).as_posix():digest(q) for q in source.rglob('*') if q.is_file()}
         if not hashes:raise FileNotFoundError(source)
@@ -54,6 +57,14 @@ def main():
                     if result.returncode:raise RuntimeError('Window solver failed')
                     row['budget']=budget(case);row['passed']=row['budget']['passed']
                     reference=first.get(backend) or first.get('gpu')
+                    if reference is None and frozen:
+                        reference=Path(frozen[grid][str(t)])
+                        if not reference.is_absolute() or not (reference/'output/state_index.csv').is_file():
+                            raise ValueError('Missing absolute frozen window reference: '+str(reference))
+                        for name,value in hashes.items():
+                            if digest(reference/'input'/name)!=value:
+                                raise ValueError('Frozen window reference input differs: '+name)
+                        row['frozen_reference']=str(reference)
                     if reference:
                         row['comparison']=compare(reference,case,backend in first)
                         row['passed'] &= row['comparison']['passed']
@@ -75,9 +86,11 @@ def main():
                     first.setdefault(backend,case)
                 except Exception as error:row.update(passed=False,error=repr(error))
                 records.append(row)
-                (a.output/'results.json').write_text(json.dumps(dict(passed=all(r['passed'] for r in records),runs=records),indent=2)+'\n')
+                (a.output/'results.json').write_text(json.dumps(dict(passed=False,status='running' if row['passed'] else 'failed',expected_records=expected,completed_records=len(records),runs=records),indent=2)+'\n')
                 if not row['passed']:raise RuntimeError('Frozen window gate failed: '+str(case))
         if any(digest(source/name)!=value for name,value in hashes.items()):raise RuntimeError('Frozen source input changed')
+    if len(records)!=expected or not all(r['passed'] for r in records):raise RuntimeError('Incomplete frozen window matrix')
+    (a.output/'results.json').write_text(json.dumps(dict(passed=True,status='passed',expected_records=expected,completed_records=len(records),runs=records),indent=2)+'\n')
     print('PASS: frozen prediction windows',len(records))
 
 

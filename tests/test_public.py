@@ -2,6 +2,7 @@
 公开接口、来源、重构与质量账本失败路径测试。
 """
 import csv
+import io
 import json
 from pathlib import Path
 import sys
@@ -13,6 +14,7 @@ import numpy as np
 from pypims import flood
 from pypims.carlisle import mass_budget, run_case
 from pypims.postprocess import initial_depth,metric
+from pypims.cli import main as cli_main
 
 
 class PublicContracts(unittest.TestCase):
@@ -38,6 +40,13 @@ class PublicContracts(unittest.TestCase):
             result=flood.backend_info('cuda')
         self.assertFalse(result['available'])
         self.assertIn('runtime DLL unavailable',result['error'])
+
+    def test_info_json_on_ascii_redirect(self):
+        buffer=io.BytesIO();stream=io.TextIOWrapper(buffer,encoding='ascii')
+        with mock.patch.object(flood,'backend_info',return_value=dict(available=False,error='缺少后端')):
+            with mock.patch.object(sys,'argv',['pypims-subgrid','info']),mock.patch.object(sys,'stdout',stream):
+                cli_main();stream.flush()
+        self.assertIn('缺少后端',json.loads(buffer.getvalue().decode('ascii'))['cpu']['error'])
 
     def test_case_argument_rejections_before_files(self):
         for kwargs in [dict(backend='cpu',devices=[0]),dict(backend='gpu',threads=1),

@@ -21,6 +21,7 @@ def main():
     p.add_argument('--frozen-references',type=Path,help='JSON: backend -> resolution -> absolute case path / 冻结参照路径清单')
     p.add_argument('--window-inputs',type=Path)
     p.add_argument('--fine-window-inputs',type=Path)
+    p.add_argument('--frozen-window-references',type=Path)
     a=p.parse_args()
     frozen={}
     if a.full:
@@ -68,6 +69,7 @@ def main():
             args=[validation/'check_windows.py','--output',out/'frozen-windows','--threads',a.threads]
             if a.window_inputs is not None:args+=['--coarse',a.window_inputs]
             if a.fine_window_inputs is not None:args+=['--fine',a.fine_window_inputs]
+            if a.frozen_window_references is not None:args+=['--frozen-references',a.frozen_window_references]
             args+=['--backends']+(['gpu','cpu'] if set(a.backends)=={'cpu','gpu'} else a.backends)
             command(args,'frozen-windows',timeout=43200)
         for duration in ([900,245700] if a.full else [900]):

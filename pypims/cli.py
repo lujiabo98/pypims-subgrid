@@ -46,7 +46,9 @@ def main():
         from .postprocess import evaluate
         result=evaluate(args.runs_index,args.reference_manifest,args.output,
                         args.observations_manifest,args.language,args.font_zh)
-    print(json.dumps(result,indent=2,ensure_ascii=False))
+    # JSON also works when redirected through a non-UTF-8 Windows console.
+    # JSON 在非 UTF-8 的 Windows 重定向终端中也应可写入。
+    print(json.dumps(result,indent=2,ensure_ascii=True))
 
 
 if __name__=='__main__':

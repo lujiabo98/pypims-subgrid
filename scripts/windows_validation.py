@@ -2,6 +2,7 @@
 在隔离的 Windows Python 环境中执行候选包验收。
 """
 import argparse
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -14,7 +15,12 @@ def main():
         p.add_argument('--'+name,type=Path,required=True)
     p.add_argument('--threads',type=int,default=16)
     p.add_argument('--initial-maximum-only',action='store_true')
+    p.add_argument('--predecessor-report',type=Path,help='Require completed full-event acceptance / 要求前序完整事件验收通过')
     a,extra=p.parse_known_args()
+    if a.predecessor_report:
+        previous=json.loads(a.predecessor_report.read_text(encoding='utf-8'))
+        if previous.get('passed') is not True or previous.get('status')!='full_events_passed':
+            raise RuntimeError('Predecessor full-event acceptance is incomplete or failed')
     prefix=a.prefix.resolve();tools=a.tools.resolve()
     source=Path(__file__).resolve().parents[1]
     env=dict(os.environ);system=Path(os.environ['SystemRoot'])
