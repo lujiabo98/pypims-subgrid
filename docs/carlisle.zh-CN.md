@@ -13,6 +13,10 @@
 
 这些是已验收研究基线的 HF 比较，不代表新 0.1.0 二进制已验收。独立观测水位另行评价，保留其历史高程基准限制。大 DEM、HF 和观测数据不因代码许可而自动可再分发；应单独取得允许使用的数据并核验哈希。仓库合成冒烟无需外部研究数据。
 
+![HF 与四档 SGS 的最大水深](figures/carlisle/maximum_depth.zh-CN.png)
+
+图表共用已验收的 canonical 研究事件 `ngpu-canonical-c6-full`；[数值来源与图件哈希](figures/carlisle/baseline-data.json) 标明其事件身份。
+
 ## 输入清单
 
 输入包为 `Coarse_25m/input` 至 `Coarse_200m/input`。清单逐文件记录相对路径及 SHA256。运行器复制前核对所选输入的全部文件，水力表须为 1000 层。每次运行使用新案例目录。
@@ -42,3 +46,13 @@
 独立清单包含带哈希的 `stations`（CSV name/X/Y）、`series`（测站名称到带哈希 EA-qualified CSV 的映射）、`time_zero` 和 `datum_offsets_m`。冻结时间原点为 2005-01-07 00:00:00，偏移为 Sheepmount 6.934 m、Botcherby Bridge 12.612 m、Denton Holme 13.326 m。部分偏移来自历史图件，并非认证测站高程调查，观测结论仍以这些偏移为条件。无该清单时明确跳过观测指标。
 
 CPU、单 GPU、N GPU 及双语后处理见[操作命令](operations.zh-CN.md)。博士论文历史 HF−SG 偏差与正式 SG−HF 约定方向相反。
+
+## 其他基线结果
+
+![保存时刻最大水深的 SG 减 HF 误差](figures/carlisle/depth_error.zh-CN.png)
+
+![固定湿阈值下的淹没范围](figures/carlisle/wet_extent.zh-CN.png)
+
+![代表点的细尺度重构水深过程](figures/carlisle/hydrographs.zh-CN.png)
+
+原始点编号保留 "level" 字样，但图中曲线表示重构后的**水深**，不是独立观测水位。[全部 18 点在 HF 和四档 SGS 下的峰值与峰现时间](figures/carlisle/point_peaks.csv) 共用同一事件和数据来源。观测水位评价仍另行报告。

@@ -52,7 +52,7 @@ def main():
             env['INCLUDE']=';'.join(map(str,[vc/'include']+[sdk/'Include'/sdkver/x for x in ('ucrt','shared','um','winrt','cppwinrt')]))
             env['LIB']=';'.join(map(str,[vc/'lib/x64',sdk/'Lib'/sdkver/'um/x64',sdk/'Lib'/sdkver/'ucrt/x64',cuda/'lib/x64']))
             env.update(CMAKE_GENERATOR='Ninja',CMAKE_BUILD_PARALLEL_LEVEL='4',CUDA_PATH=str(cuda),
-                       NVCC_PREPEND_FLAGS='--use-local-env',PYTHONNOUSERSITE='1',OPENBLAS_NUM_THREADS='1',
+                       NVCC_PREPEND_FLAGS='--use-local-env',PYTHONNOUSERSITE='1',PYTHONUTF8='1',OPENBLAS_NUM_THREADS='1',
                        CONDA_PREFIX=str(prefix),GDAL_DATA=str(prefix/'Library/share/gdal'),
                        PROJ_LIB=str(prefix/'Library/share/proj'),MPLBACKEND='Agg')
             env.pop('GDAL_DRIVER_PATH',None)

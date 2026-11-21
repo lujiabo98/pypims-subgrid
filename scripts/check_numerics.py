@@ -4,7 +4,7 @@
 from pathlib import Path
 import hashlib,json
 root=Path(__file__).resolve().parents[1]
-data=json.loads((root/'validation/numerical-baseline.json').read_text())
+data=json.loads((root/'validation/numerical-baseline.json').read_text(encoding='utf-8'))
 patches=data.get('output_only_patches',{})
 if not set(patches).issubset(data['files']):raise SystemExit('Unknown output patch source')
 for name,expected in data['files'].items():

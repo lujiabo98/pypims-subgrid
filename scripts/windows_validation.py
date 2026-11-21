@@ -26,7 +26,7 @@ def main():
     env['INCLUDE']=';'.join(map(str,[vc/'include']+[sdk/'Include'/version/x for x in ('ucrt','shared','um','winrt','cppwinrt')]))
     env['LIB']=';'.join(map(str,[vc/'lib/x64',sdk/'Lib'/version/'um/x64',sdk/'Lib'/version/'ucrt/x64']))
     env.update(CONDA_PREFIX=str(prefix),GDAL_DATA=str(prefix/'Library/share/gdal'),
-        PROJ_LIB=str(prefix/'Library/share/proj'),MPLBACKEND='Agg',OPENBLAS_NUM_THREADS='1',PYTHONNOUSERSITE='1')
+        PROJ_LIB=str(prefix/'Library/share/proj'),MPLBACKEND='Agg',OPENBLAS_NUM_THREADS='1',PYTHONNOUSERSITE='1',PYTHONUTF8='1')
     for key in ('PYTHONHOME','GDAL_DRIVER_PATH'):env.pop(key,None)
     boot=a.output.with_name(a.output.name+'-bootstrap');boot.mkdir(parents=True,exist_ok=False)
     # A test-scoped DLL directory is inherited by subprocesses through sitecustomize.

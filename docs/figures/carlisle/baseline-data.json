@@ -1,0 +1,72 @@
+{
+  "scope": "Accepted canonical research baseline, not new 0.1.0 binary acceptance",
+  "event_label": "ngpu-canonical-c6-full",
+  "duration_s": 245700,
+  "output_interval_s": 900,
+  "cfl": 0.0625,
+  "levels": 1000,
+  "wet_threshold_m": 0.03,
+  "bias": "SG-HF",
+  "common_shape": [
+    600,
+    920
+  ],
+  "source_summary_sha256": "47b821ab367c3ff9c7026db76c97515192f60f5b86cd58a427f7af524d5132a9",
+  "rows": [
+    {
+      "dx": 25.0,
+      "coarsening": 5.0,
+      "rmse_all_m": 0.14956262369828363,
+      "rmse_union_m": 0.25107820040589246,
+      "bias_sg_minus_hf_m": -0.11290493538306245,
+      "csi": 0.9252691932626377,
+      "mean_dynamic_rmse_union_m": 0.2487790188038802,
+      "mean_dynamic_csi": 0.8540039864423808,
+      "relative_mass_residual": 1.3222543201247861e-15
+    },
+    {
+      "dx": 50.0,
+      "coarsening": 10.0,
+      "rmse_all_m": 0.22399920929576833,
+      "rmse_union_m": 0.3749044693445178,
+      "bias_sg_minus_hf_m": -0.2989817403625454,
+      "csi": 0.8821687566289272,
+      "mean_dynamic_rmse_union_m": 0.3222007496838117,
+      "mean_dynamic_csi": 0.7970375158080342,
+      "relative_mass_residual": 2.5971399660840796e-14
+    },
+    {
+      "dx": 100.0,
+      "coarsening": 20.0,
+      "rmse_all_m": 0.4975147508174211,
+      "rmse_union_m": 0.8378310432526906,
+      "bias_sg_minus_hf_m": -0.7916470301987991,
+      "csi": 0.7834845511246288,
+      "mean_dynamic_rmse_union_m": 0.5550875134457115,
+      "mean_dynamic_csi": 0.6728863456851413,
+      "relative_mass_residual": 2.3466381299082213e-15
+    },
+    {
+      "dx": 200.0,
+      "coarsening": 40.0,
+      "rmse_all_m": 0.7656133665821809,
+      "rmse_union_m": 1.3031373977901122,
+      "bias_sg_minus_hf_m": -1.210390899258533,
+      "csi": 0.6457887223411849,
+      "mean_dynamic_rmse_union_m": 0.809384946609502,
+      "mean_dynamic_csi": 0.5066642187702557,
+      "relative_mass_residual": 1.0360080765156359e-15
+    }
+  ],
+  "figures": {
+    "depth_error.en.png": "04b922f251b6f0411b875b92ea3e7b4aaa314648b3f886b0f79a9612e93f9e95",
+    "depth_error.zh-CN.png": "4f0f8ea9e02eb0d0986f24d9fd789154f3266d2cd988bec5e4eceee8b1668ae1",
+    "hydrographs.en.png": "d80cb0a91b03f847ad8798a99210fc3e4bdd324bc77c45062db45ae1b6ba8351",
+    "hydrographs.zh-CN.png": "144f39a7df5b684d76324ab986413b4f04562824ae357b743fc222b14a13b7f7",
+    "maximum_depth.en.png": "1aaa4f4ba6c58c06b294ccd41bc47d38e5b98f7ce7976e68b62b0855a245b422",
+    "maximum_depth.zh-CN.png": "bcf2e9f4512d4f2d993f84fa6d0ca08928b83aaf1acacf0418a6012de4391ac7",
+    "wet_extent.en.png": "9d1fe85b1626815179164bf528b24cc299ea9e7faa0af62558631acfba5023fb",
+    "wet_extent.zh-CN.png": "8861305cf3974d233ce53a043d271a06aa56b64629ae09e471eedb4d80c44dc4"
+  },
+  "point_peaks_sha256": "73f30c5537f74c3fce024768c350c4cd4e236428a2ce20186e077e5f1ce900c8"
+}

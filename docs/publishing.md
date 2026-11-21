@@ -1,0 +1,20 @@
+# Maintainer publication sequence
+
+[简体中文](publishing.zh-CN.md) · [Operations](operations.md)
+
+The candidate remains private until installation, numerical acceptance and archive recovery pass. Account names alone do not mean a project has been uploaded.
+
+| Registry | Project | Workflow | Environment |
+|---|---|---|---|
+| TestPyPI | pypims-subgrid | publish.yml | testpypi |
+| TestPyPI | pypims-subgrid-cuda12 | publish-cuda.yml | testpypi |
+| PyPI | pypims-subgrid | publish.yml | pypi |
+| PyPI | pypims-subgrid-cuda12 | publish-cuda.yml | pypi |
+
+Use GitHub owner `lujiabo98`. TestPyPI pending publishers currently refer to `pypims-subgrid-public-staging`; production publishers refer to the final `pypims-subgrid` repository. Distinct new projects use distinct workflow files. Verify the repository binding after any rename. PyPI and TestPyPI use separate accounts and separate publisher records; no registry API token is stored in source.
+
+The workflows validate the complete acceptance manifest before staging only the corresponding project's files. CPU and CUDA distributions own separate import files. The original GPL license and matching source distribution accompany the release. Record repaired wheel hashes and native hashes separately; wrapping an unchanged native binary in conda does not replace the clean-install test.
+
+Conda uses `lujiabo98`, initially the test label and then the main label. `publish-conda.yml` obtains `ANACONDA_API_TOKEN` from the protected `anaconda` environment. Configure the scoped publication credential through GitHub's secret settings, never through a tracked file. Conda builds regenerate the console entry point for relocation and test both native discovery and the installed command.
+
+After acceptance, test actual registry installation in new environments, rename the original research repository to the private archive, switch the clean repository to the final public name, bind production publishers and publish the accepted artifacts. Keep failed controls and raw site evidence in the private archive. Cleanup starts only after archive hashes and a recovery evaluation have passed. A directory-size inventory is not evidence of released disk space.

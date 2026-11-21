@@ -1,0 +1,91 @@
+tag,dx,point,peak_depth_m,peak_time_s
+HF_reference,5,Brown Bros.,0.232966,135900
+HF_reference,5,Building 1,0.0,0
+HF_reference,5,Building 2,0.0,0
+HF_reference,5,Building 3,1.857015,136800
+HF_reference,5,Bus depot,0.923541,135000
+HF_reference,5,Caldew level,4.463905,100800
+HF_reference,5,Eden level,6.206264,137700
+HF_reference,5,Pallett Yard,0.646887,135900
+HF_reference,5,Petteril level,2.99801,136800
+HF_reference,5,Substation,0.245217,135900
+HF_reference,5,Water mark 1,0.498668,138600
+HF_reference,5,Water mark 2,0.932591,138600
+HF_reference,5,Water mark 3,1.041435,101700
+HF_reference,5,Water mark 4,2.529956,136800
+HF_reference,5,Water mark 5,2.492872,136800
+HF_reference,5,Water mark 6,1.672315,137700
+HF_reference,5,Water mark 7,1.536501,135000
+HF_reference,5,Water mark 8,1.83003,136800
+ngpu-canonical-c6-full,25,Brown Bros.,0.10934961853027403,134100
+ngpu-canonical-c6-full,25,Building 1,0.0,0
+ngpu-canonical-c6-full,25,Building 2,7.629394538355427e-08,900
+ngpu-canonical-c6-full,25,Building 3,1.7713315803833005,135900
+ngpu-canonical-c6-full,25,Bus depot,0.7186716185302728,134100
+ngpu-canonical-c6-full,25,Caldew level,4.30320230517578,100800
+ngpu-canonical-c6-full,25,Eden level,6.0213568092651375,138600
+ngpu-canonical-c6-full,25,Pallett Yard,0.3083235803833002,134100
+ngpu-canonical-c6-full,25,Petteril level,2.9103993128051755,135900
+ngpu-canonical-c6-full,25,Substation,0.0,0
+ngpu-canonical-c6-full,25,Water mark 1,0.38841192370605526,135900
+ngpu-canonical-c6-full,25,Water mark 2,0.7313374196166986,136800
+ngpu-canonical-c6-full,25,Water mark 3,0.7521631525878902,101700
+ngpu-canonical-c6-full,25,Water mark 4,2.429531076293946,135900
+ngpu-canonical-c6-full,25,Water mark 5,2.4004446185302726,135900
+ngpu-canonical-c6-full,25,Water mark 6,1.547291038146973,136800
+ngpu-canonical-c6-full,25,Water mark 7,1.4770619618530265,135000
+ngpu-canonical-c6-full,25,Water mark 8,1.7309906566772462,135900
+ngpu-canonical-c6-full,50,Brown Bros.,0.0,0
+ngpu-canonical-c6-full,50,Building 1,0.0,0
+ngpu-canonical-c6-full,50,Building 2,0.0,0
+ngpu-canonical-c6-full,50,Building 3,1.590291580383301,135900
+ngpu-canonical-c6-full,50,Bus depot,0.4742116185302727,104400
+ngpu-canonical-c6-full,50,Caldew level,4.24911730517578,100800
+ngpu-canonical-c6-full,50,Eden level,5.964483809265136,135900
+ngpu-canonical-c6-full,50,Pallett Yard,0.008716580383300254,107100
+ngpu-canonical-c6-full,50,Petteril level,2.8364313128051766,134100
+ngpu-canonical-c6-full,50,Substation,0.0,0
+ngpu-canonical-c6-full,50,Water mark 1,0.23541892370605488,135900
+ngpu-canonical-c6-full,50,Water mark 2,0.5752774196166985,135900
+ngpu-canonical-c6-full,50,Water mark 3,0.69853815258789,100800
+ngpu-canonical-c6-full,50,Water mark 4,2.246018076293945,135900
+ngpu-canonical-c6-full,50,Water mark 5,2.2374836185302733,135900
+ngpu-canonical-c6-full,50,Water mark 6,1.3297120381469725,135900
+ngpu-canonical-c6-full,50,Water mark 7,1.3030259618530273,134100
+ngpu-canonical-c6-full,50,Water mark 8,1.5548186566772468,135000
+ngpu-canonical-c6-full,100,Brown Bros.,0.0,0
+ngpu-canonical-c6-full,100,Building 1,0.0,0
+ngpu-canonical-c6-full,100,Building 2,0.0,0
+ngpu-canonical-c6-full,100,Building 3,0.9917995803833008,134100
+ngpu-canonical-c6-full,100,Bus depot,0.15920961853027293,103500
+ngpu-canonical-c6-full,100,Caldew level,3.7045593051757812,99900
+ngpu-canonical-c6-full,100,Eden level,5.185188809265137,134100
+ngpu-canonical-c6-full,100,Pallett Yard,0.0,0
+ngpu-canonical-c6-full,100,Petteril level,2.556767312805176,130500
+ngpu-canonical-c6-full,100,Substation,0.0,0
+ngpu-canonical-c6-full,100,Water mark 1,0.0,0
+ngpu-canonical-c6-full,100,Water mark 2,0.0,0
+ngpu-canonical-c6-full,100,Water mark 3,0.2539391525878898,100800
+ngpu-canonical-c6-full,100,Water mark 4,1.6283480762939462,134100
+ngpu-canonical-c6-full,100,Water mark 5,1.6300026185302734,134100
+ngpu-canonical-c6-full,100,Water mark 6,0.652407038146972,135000
+ngpu-canonical-c6-full,100,Water mark 7,0.7433729618530265,133200
+ngpu-canonical-c6-full,100,Water mark 8,0.943550656677246,134100
+ngpu-canonical-c6-full,200,Brown Bros.,0.0,0
+ngpu-canonical-c6-full,200,Building 1,0.0,0
+ngpu-canonical-c6-full,200,Building 2,0.0,0
+ngpu-canonical-c6-full,200,Building 3,0.3793295803833008,132300
+ngpu-canonical-c6-full,200,Bus depot,0.0,0
+ngpu-canonical-c6-full,200,Caldew level,3.210918305175781,99900
+ngpu-canonical-c6-full,200,Eden level,4.351326809265137,131400
+ngpu-canonical-c6-full,200,Pallett Yard,0.0,0
+ngpu-canonical-c6-full,200,Petteril level,2.232752312805175,111600
+ngpu-canonical-c6-full,200,Substation,0.0,0
+ngpu-canonical-c6-full,200,Water mark 1,0.0,0
+ngpu-canonical-c6-full,200,Water mark 2,0.0,0
+ngpu-canonical-c6-full,200,Water mark 3,0.011119152587889758,100800
+ngpu-canonical-c6-full,200,Water mark 4,0.9628110762939457,132300
+ngpu-canonical-c6-full,200,Water mark 5,0.9245656185302735,132300
+ngpu-canonical-c6-full,200,Water mark 6,0.15688803814697216,133200
+ngpu-canonical-c6-full,200,Water mark 7,0.15726996185302689,132300
+ngpu-canonical-c6-full,200,Water mark 8,0.39064765667724544,132300

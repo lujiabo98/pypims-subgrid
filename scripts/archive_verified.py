@@ -29,6 +29,16 @@ def within(path,root):
     except ValueError:return False
 
 
+def walk_files(source):
+    """Inspect reparse points before descending. / 进入目录前检查重解析点。"""
+    pending=[source]
+    while pending:
+        path=pending.pop()
+        if linked(path):raise ValueError('Refuse reparse point: '+str(path))
+        if path.is_dir():pending.extend(sorted(path.iterdir(),reverse=True))
+        elif path.is_file():yield path
+
+
 def main():
     p=argparse.ArgumentParser();p.add_argument('--plan',type=Path,required=True);a=p.parse_args()
     plan=json.loads(a.plan.read_text());root=Path(plan['archive_root']).resolve()
@@ -47,7 +57,7 @@ def main():
         manifest=manifests/(identifier+'.jsonl')
         if manifest.exists():raise FileExistsError('Archive entry already exists: '+str(manifest))
         files=total=0
-        paths=[source] if source.is_file() else source.rglob('*')
+        paths=walk_files(source)
         with manifest.open('x',encoding='utf-8') as log:
             for path in paths:
                 if linked(path):raise ValueError('Refuse reparse point: '+str(path))
@@ -55,10 +65,10 @@ def main():
                 before=path.stat();digest=sha(path)
                 blob=root/'blobs'/digest[:2]/digest;blob.parent.mkdir(parents=True,exist_ok=True)
                 if not blob.exists():
-                    try:os.link(str(path),str(blob))
-                    except OSError:
-                        temporary=blob.with_suffix('.copying')
-                        shutil.copy2(str(path),str(temporary));temporary.replace(blob)
+                    # Independent copies protect the archive from later source writes.
+                    # 使用独立副本，避免原目录后续写入改变归档内容；归档内部按哈希去重。
+                    temporary=blob.with_suffix('.copying')
+                    shutil.copy2(str(path),str(temporary));temporary.replace(blob)
                 if sha(blob)!=digest or path.stat().st_mtime_ns!=before.st_mtime_ns or path.stat().st_size!=before.st_size:
                     raise RuntimeError('Archive/source changed during verification: '+str(path))
                 relative=path.name if source.is_file() else path.relative_to(source).as_posix()

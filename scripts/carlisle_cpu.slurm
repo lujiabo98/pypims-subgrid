@@ -12,7 +12,7 @@ set -euo pipefail
 : "${SGS_ENV:?Set the accepted environment prefix}"
 : "${SGS_BUNDLE:?Set the frozen input bundle}"
 : "${SGS_OUTPUT:?Set a NEW run root}"
-source "$SGS_ENV/bin/activate"
+export PATH="$SGS_ENV/bin:$PATH"
 export OMP_NUM_THREADS="$SLURM_CPUS_PER_TASK" OPENBLAS_NUM_THREADS=1
 python -c 'import os; assert len(os.sched_getaffinity(0)) >= int(os.environ["SLURM_CPUS_PER_TASK"])'
 for dx in 25 50 100 200; do

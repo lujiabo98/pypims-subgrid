@@ -1,6 +1,6 @@
 # 方法、署名与来源
 
-[English](method.zh-CN.md) · [首页](validation.zh-CN.md)
+[English](method.md) · [首页](../README.zh-CN.md)
 
 ## 目的与程序来源
 

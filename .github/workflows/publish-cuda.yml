@@ -33,9 +33,7 @@ jobs:
           python-version: '3.11'
       - run: python scripts/release_gate.py --manifest packaging/acceptance.json --artifacts accepted
       - name: Stage wheel and sdist files only
-        run: |
-          mkdir registry
-          find accepted -type f \( -name 'pypims_subgrid_cuda12-*.whl' -o -name 'pypims_subgrid_cuda12-*.tar.gz' \) -exec cp {} registry/ \;
+        run: python scripts/stage_release.py --manifest packaging/acceptance.json --artifacts accepted --output registry --component cuda12
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: registry

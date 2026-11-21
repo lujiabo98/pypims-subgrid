@@ -12,7 +12,7 @@ set -euo pipefail
 : "${SGS_ENV:?Set the accepted environment prefix}"
 : "${SGS_BUNDLE:?Set the frozen input bundle}"
 : "${SGS_OUTPUT:?Set a NEW run root}"
-source "$SGS_ENV/bin/activate"
+export PATH="$SGS_ENV/bin:$PATH"
 export OPENBLAS_NUM_THREADS=1
 N="${SGS_GPUS:-2}"
 read -r -a DEVICES <<< "$(python -c 'import sys;print(" ".join(map(str,range(int(sys.argv[1])))))' "$N")"

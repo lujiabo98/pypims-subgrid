@@ -1,5 +1,5 @@
 {
-  "status": "correction_pending_regression",
+  "status": "synthetic_correction_passed_full_events_pending",
   "fixture": "closed basin with initial equivalent depth 1 m and extraction 0.1 m/s for 1 s",
   "before_evidence_sha256": "4cb31ef912282c168464a00c38cffdb31142e0fb9926018223fcdbfc39bacb59",
   "invalid_prior_control": "The first control used the opposite sewer input sign and is excluded.",
@@ -45,6 +45,51 @@
       "passed": false,
       "maximum_error_m": 0.0004999999999999449,
       "native_sha256": "fa9a76a08ea479c9d34bddd37a312994b2e409dd5c408d8941c0841faa5e963a"
+    }
+  ],
+  "after_evidence_sha256": "36decde4b360dc95be3b226ec14f6a67493b39a0c30a0c635fec1a1be9088b6f",
+  "after": [
+    {
+      "backend": "cpu",
+      "ratio": 1,
+      "passed": true,
+      "maximum_error_m": 0.0,
+      "native_sha256": "e1b471d01381ef700caf7ba7a96c94625c909205fd576fd79b8b52924ca6eaa1"
+    },
+    {
+      "backend": "gpu",
+      "ratio": 1,
+      "passed": true,
+      "maximum_error_m": 0.0,
+      "native_sha256": "a0ef90a398c2a9ca3c5bf02832225e80b792b195bd8392989a7bcd1e4cd58dd8"
+    },
+    {
+      "backend": "mgpu",
+      "ratio": 1,
+      "passed": true,
+      "maximum_error_m": 0.0,
+      "native_sha256": "a0ef90a398c2a9ca3c5bf02832225e80b792b195bd8392989a7bcd1e4cd58dd8"
+    },
+    {
+      "backend": "cpu",
+      "ratio": 2,
+      "passed": true,
+      "maximum_error_m": 0.0,
+      "native_sha256": "e1b471d01381ef700caf7ba7a96c94625c909205fd576fd79b8b52924ca6eaa1"
+    },
+    {
+      "backend": "gpu",
+      "ratio": 2,
+      "passed": true,
+      "maximum_error_m": 0.0,
+      "native_sha256": "a0ef90a398c2a9ca3c5bf02832225e80b792b195bd8392989a7bcd1e4cd58dd8"
+    },
+    {
+      "backend": "mgpu",
+      "ratio": 2,
+      "passed": true,
+      "maximum_error_m": 0.0,
+      "native_sha256": "a0ef90a398c2a9ca3c5bf02832225e80b792b195bd8392989a7bcd1e4cd58dd8"
     }
   ]
 }

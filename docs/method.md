@@ -1,6 +1,6 @@
 # Method, attribution and sources
 
-[简体中文](method.md) · [Home](validation.md)
+[简体中文](method.zh-CN.md) · [Home](../README.md)
 
 ## Purpose and provenance
 

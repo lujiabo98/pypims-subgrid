@@ -1,0 +1,34 @@
+name: Prepare portable Linux test interpreter
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  environment:
+    runs-on: ubuntu-22.04
+    env:
+      CONDA_OVERRIDE_GLIBC: '2.17'
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          activate-environment: sgs310
+          python-version: '3.10'
+          channels: conda-forge
+          channel-priority: strict
+          auto-activate-base: false
+      - name: Install the compatibility test environment
+        run: |
+          conda install -y -c conda-forge --override-channels python=3.10 numpy=1.24 scipy=1.11 pandas=1.5 matplotlib-base=3.8.4 'rasterio<1.4.4' fiona imageio pyshp cmake=3.27 ninja pybind11=2.10.4 setuptools wheel conda-pack
+          python -c 'import numpy,pandas,scipy,rasterio,fiona; print(numpy.__version__,pandas.__version__)'
+          mkdir export
+          conda list --explicit > export/packages-explicit.txt
+          conda-pack -n sgs310 -o export/python310-linux-glibc217.tar.gz
+          sha256sum export/python310-linux-glibc217.tar.gz > export/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python310-linux-glibc217
+          path: export/*

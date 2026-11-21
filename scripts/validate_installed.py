@@ -19,10 +19,14 @@ def main():
     p.add_argument('--devices',nargs='+',type=int,default=[0])
     p.add_argument('--full',action='store_true')
     p.add_argument('--frozen-references',type=Path,help='JSON: backend -> resolution -> absolute case path / 冻结参照路径清单')
+    p.add_argument('--window-inputs',type=Path)
+    p.add_argument('--fine-window-inputs',type=Path)
     a=p.parse_args()
     frozen={}
     if a.full:
         if a.frozen_references is None:raise ValueError('Full events require --frozen-references')
+        if a.window_inputs is None or a.fine_window_inputs is None:
+            raise ValueError('Full events require both coarse and ordinary-grid frozen window gates')
         frozen=json.loads(a.frozen_references.read_text())
         for backend in a.backends:
             for dx in (25,50,100,200):
@@ -60,6 +64,12 @@ def main():
         if 'gpu' in a.backends:
             command([validation/'check_multigpu.py','--output',out/'multi-physical','--devices']+a.devices,'multi-physical')
             command([validation/'check_diagnostics.py','--fixtures',out/'multi-physical','--output',out/'diagnostic-switch','--devices']+a.devices,'diagnostic-switch')
+        if a.window_inputs is not None or a.fine_window_inputs is not None:
+            args=[validation/'check_windows.py','--output',out/'frozen-windows','--threads',a.threads]
+            if a.window_inputs is not None:args+=['--coarse',a.window_inputs]
+            if a.fine_window_inputs is not None:args+=['--fine',a.fine_window_inputs]
+            args+=['--backends']+(['gpu','cpu'] if set(a.backends)=={'cpu','gpu'} else a.backends)
+            command(args,'frozen-windows',timeout=43200)
         for duration in ([900,245700] if a.full else [900]):
             pairs={}
             for backend in a.backends:

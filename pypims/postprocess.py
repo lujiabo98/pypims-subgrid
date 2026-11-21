@@ -128,6 +128,7 @@ def evaluate(runs_index,reference_manifest,output,observations_manifest=None,lan
     if observations_manifest:
         _observations(observations_manifest,cases,frames,dem,out)
     _figures(maxima,hydrographs,list(points.Name)[:3],out,language,font_zh)
+    protocol['figure_sha256']={p.name:digest(p) for p in out.glob('*.png')}
     protocol['data_sha256']={p.name:digest(p) for p in out.iterdir() if p.suffix in ('.csv','.npz','.json')}
     (out/'evaluation_protocol.json').write_text(json.dumps(protocol,indent=2)+'\n')
     return protocol
@@ -189,6 +190,21 @@ def _figures(maxima,series,names,out,language,font_zh):
                 ax.set_title('HF 5 m' if dx==5 else 'SG %d m (%d×)'%(dx,dx//5));ax.set_xlabel('相对东向距离 / km' if zh else 'Relative easting / km')
             axes[0].set_ylabel('相对北向距离 / km' if zh else 'Relative northing / km');fig.colorbar(im,ax=axes,label='最大水深 / m' if zh else 'Maximum depth / m',shrink=.8)
             fig.savefig(out/('maximum_depth.'+lang+'.png'),dpi=180);plt.close(fig)
+            # Compare wet support at the same threshold and fixed physical mask.
+            # 在相同湿阈值和固定物理掩膜下比较淹没范围。
+            from matplotlib.colors import ListedColormap
+            from matplotlib.patches import Patch
+            colors=['white','#d95f02','#1b9e77','#7570b3']
+            fig,axes=plt.subplots(1,4,figsize=(14,3.7),constrained_layout=True)
+            for ax,dx in zip(axes,(25,50,100,200)):
+                valid=np.isfinite(maxima[5])&np.isfinite(maxima[dx])
+                categories=(maxima[5]>.03).astype(float)+2*(maxima[dx]>.03)
+                ax.imshow(np.where(valid,categories,np.nan),extent=extent,origin='upper',vmin=0,vmax=3,cmap=ListedColormap(colors))
+                ax.set_title('SG %d m'%dx);ax.set_xlabel('相对东向距离 / km' if zh else 'Relative easting / km')
+            axes[0].set_ylabel('相对北向距离 / km' if zh else 'Relative northing / km')
+            labels=['仅 HF','仅 SG','HF 与 SG 共同'] if zh else ['HF only','SG only','HF and SG']
+            fig.legend(handles=[Patch(facecolor=c,label=l) for c,l in zip(colors[1:],labels)],loc='lower center',bbox_to_anchor=(.5,-.08),ncol=3)
+            fig.savefig(out/('wet_extent.'+lang+'.png'),dpi=180,bbox_inches='tight');plt.close(fig)
             fig,axes=plt.subplots(1,4,figsize=(14,3.7),constrained_layout=True)
             for ax,dx in zip(axes,(25,50,100,200)):
                 im=ax.imshow(maxima[dx]-maxima[5],extent=extent,origin='upper',vmin=-3,vmax=3,cmap='RdBu_r');ax.set_title('SG %d m − HF'%dx)

@@ -11,6 +11,10 @@ The frozen example compares independent 5 m HF with 25/50/100/200 m SGS (5/10/20
 | 100 | 20 | 0.497515 | -0.791647 | 0.783485 |
 | 200 | 40 | 0.765613 | -1.210391 | 0.645789 |
 
+![Maximum depth: HF and four SGS resolutions](figures/carlisle/maximum_depth.en.png)
+
+The figure and table share the accepted canonical research event `ngpu-canonical-c6-full`; [numeric provenance and figure hashes](figures/carlisle/baseline-data.json) identify that event.
+
 These are accepted research-baseline HF comparisons, not yet new 0.1.0 binary acceptance. Independent stage observations are evaluated separately and retain their legacy datum limitations. Large DEM, HF and observation datasets are not redistributed by the code license; obtain permitted data separately and verify their hashes. The repository's synthetic smoke requires no external research data.
 
 ## Input manifest
@@ -42,3 +46,13 @@ Evaluation uses the frozen top 600×920 fine pixels. Fine reconstruction is max(
 A separate manifest contains hashed `stations` (CSV name/X/Y), `series` (mapping each station name to a hashed EA-qualified CSV), `time_zero` and `datum_offsets_m`. Frozen time zero is 2005-01-07 00:00:00. Offsets are Sheepmount 6.934 m, Botcherby Bridge 12.612 m and Denton Holme 13.326 m. Some offsets derive from historical plots, not a certified gauge-datum survey. Observation conclusions remain conditional on those offsets. Without this manifest, observation metrics are explicitly skipped.
 
 Use the [operations commands](operations.md) for CPU, single GPU, N GPU and paired-language postprocessing. Historical dissertation HF−SG bias has the opposite sign to the formal SG−HF convention.
+
+## Additional baseline results
+
+![Saved maximum-depth differences SG minus HF](figures/carlisle/depth_error.en.png)
+
+![Wet extent at the frozen threshold](figures/carlisle/wet_extent.en.png)
+
+![Representative reconstructed depth hydrographs](figures/carlisle/hydrographs.en.png)
+
+The original point IDs retain the word "level", but these curves show reconstructed **depth**, not independent observed stage. [All 18 points, peaks and times for HF and four SGS grids](figures/carlisle/point_peaks.csv) share the same event and data provenance. Observed-stage evaluation remains separate.
