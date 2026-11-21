@@ -1,0 +1,50 @@
+{
+  "status": "correction_pending_regression",
+  "fixture": "closed basin with initial equivalent depth 1 m and extraction 0.1 m/s for 1 s",
+  "before_evidence_sha256": "4cb31ef912282c168464a00c38cffdb31142e0fb9926018223fcdbfc39bacb59",
+  "invalid_prior_control": "The first control used the opposite sewer input sign and is excluded.",
+  "before": [
+    {
+      "backend": "cpu",
+      "ratio": 1,
+      "passed": true,
+      "maximum_error_m": 0.0,
+      "native_sha256": "7f81645a459d9f8bd5dd388fc80762da52f052ffa963719a0456e53fa4c25021"
+    },
+    {
+      "backend": "gpu",
+      "ratio": 1,
+      "passed": false,
+      "maximum_error_m": 0.0004999999999999449,
+      "native_sha256": "fa9a76a08ea479c9d34bddd37a312994b2e409dd5c408d8941c0841faa5e963a"
+    },
+    {
+      "backend": "mgpu",
+      "ratio": 1,
+      "passed": false,
+      "maximum_error_m": 0.0004999999999999449,
+      "native_sha256": "fa9a76a08ea479c9d34bddd37a312994b2e409dd5c408d8941c0841faa5e963a"
+    },
+    {
+      "backend": "cpu",
+      "ratio": 2,
+      "passed": true,
+      "maximum_error_m": 0.0,
+      "native_sha256": "7f81645a459d9f8bd5dd388fc80762da52f052ffa963719a0456e53fa4c25021"
+    },
+    {
+      "backend": "gpu",
+      "ratio": 2,
+      "passed": false,
+      "maximum_error_m": 0.0004999999999999449,
+      "native_sha256": "fa9a76a08ea479c9d34bddd37a312994b2e409dd5c408d8941c0841faa5e963a"
+    },
+    {
+      "backend": "mgpu",
+      "ratio": 2,
+      "passed": false,
+      "maximum_error_m": 0.0004999999999999449,
+      "native_sha256": "fa9a76a08ea479c9d34bddd37a312994b2e409dd5c408d8941c0841faa5e963a"
+    }
+  ]
+}

@@ -13,6 +13,7 @@ def main():
     for name in ('prefix','installed','tools','output','bundle'):
         p.add_argument('--'+name,type=Path,required=True)
     p.add_argument('--threads',type=int,default=16)
+    p.add_argument('--initial-maximum-only',action='store_true')
     a,extra=p.parse_known_args()
     prefix=a.prefix.resolve();tools=a.tools.resolve()
     source=Path(__file__).resolve().parents[1]
@@ -32,6 +33,9 @@ def main():
     # 子进程通过测试专用 sitecustomize 继承 DLL 目录，不改变全局环境。
     (boot/'sitecustomize.py').write_text("import os,sys\n_dll_cookie=os.add_dll_directory(os.path.join(sys.prefix,'Library','bin'))\n")
     env['PYTHONPATH']=';'.join(map(str,[boot,a.installed.resolve(),source/'validation']))
+    if a.initial_maximum_only:
+        subprocess.run([str(prefix/'python.exe'),str(source/'validation/check_initial_maximum.py'),'--output',str(a.output)],env=env,check=True)
+        return
     command=[str(prefix/'python.exe'),str(source/'scripts/validate_installed.py'),'--output',str(a.output),
              '--bundle',str(a.bundle),'--threads',str(a.threads)]+extra
     subprocess.run(command,env=env,check=True)

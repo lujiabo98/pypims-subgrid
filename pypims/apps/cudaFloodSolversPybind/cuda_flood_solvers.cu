@@ -616,7 +616,9 @@ int run_partition(const std::string& work_dir,sgmulti::Runtime* runtime=nullptr,
   }
 
   //maximum innundated depth
-  cuFvMappedField<Scalar, on_cell> h_max(h, partial);
+  // Include the initial state in the running maximum, including draining cases.
+  // 逐步最大值包含初始状态，避免持续排水时漏记初始峰值。
+  cuFvMappedField<Scalar, on_cell> h_max(h, full);
 
   //x and y components of hU
   cuFvMappedField<Scalar, on_cell> hUx(h, partial);

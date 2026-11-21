@@ -48,6 +48,8 @@ def main():
         command([source/'scripts/check_docs.py'],'bilingual-documents')
         command([validation/'check_cpu_friction.py','--source',source,'--output',out/'friction'],'friction')
         command([validation/'check_partitions.py','--output',out/'partitions'],'partition-logic')
+        initial_backends=a.backends+(['mgpu'] if 'gpu' in a.backends else [])
+        command([validation/'check_initial_maximum.py','--output',out/'initial-maximum','--backends']+initial_backends,'initial-maximum')
         for backend in a.backends:
             for ordinary in (False,True):
                 name=backend+('-ordinary' if ordinary else '-synthetic')

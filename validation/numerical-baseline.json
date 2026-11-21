@@ -144,5 +144,13 @@
     "pypims/lib/src/archived/operator/small_depth_filter.cc": "5d4d55573923809d0642c5e793ffe9c1584bd62ec06bf77c469af27bfabcb5a2",
     "pypims/apps/cudaFloodSolversPybind/cuda_flood_solvers.cu": "e1b5667ad674db4b6b4a8e975f1dba95c9da2b0b8577b19d6d1c21513a7e40c9",
     "pypims/apps/cudaFloodSolversPybind/cuda_flood_solvers.h": "4a036f00155706bb20493a4a364c4ed60844b35c3b8e4ffd249d7e7af89519d2"
+  },
+  "output_only_patches": {
+    "pypims/apps/cudaFloodSolversPybind/cuda_flood_solvers.cu": {
+      "before": "  cuFvMappedField<Scalar, on_cell> h_max(h, partial);",
+      "after": "  // Include the initial state in the running maximum, including draining cases.\n  // 逐步最大值包含初始状态，避免持续排水时漏记初始峰值。\n  cuFvMappedField<Scalar, on_cell> h_max(h, full);",
+      "purpose": "Include t=0 in native maximum-depth statistics; conserved-state updates are unchanged.",
+      "regression": "validation/check_initial_maximum.py"
+    }
   }
 }
