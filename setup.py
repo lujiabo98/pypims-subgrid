@@ -2,6 +2,7 @@
 # Original package author: Xilin Xia. SGS packaging maintained by Jiabo Lu.
 # 原包作者：Xilin Xia；亚网格扩展构建由卢家波维护。
 import os
+import runpy
 from pathlib import Path
 import shlex
 import subprocess
@@ -57,7 +58,7 @@ setup(
     author="Xilin Xia", author_email="x.xia2@lboro.ac.uk",
     maintainer="Jiabo Lu", url="https://github.com/lujiabo98/pypims-subgrid",
     description="Subgrid-scale flood modelling extension of pypims/HiPIMS",
-    long_description=(ROOT / "README.md").read_text(encoding="utf-8"),
+    long_description=runpy.run_path(str(ROOT / "scripts/index_readme.py"))["render"]((ROOT / "README.md").read_text(encoding="utf-8")),
     long_description_content_type="text/markdown", license="GPLv3",
     license_files=["LICENSE.txt", "authors.md", "THIRD_PARTY.md", "licenses/*.txt"],
     packages=find_packages(include=["pypims_subgrid_cuda", "pypims_subgrid_cuda.*"] if CUDA else ["pypims", "pypims.*"]),

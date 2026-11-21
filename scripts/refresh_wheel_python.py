@@ -8,10 +8,10 @@ import hashlib
 import io
 import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 import zipfile
+from index_readme import render
 
 
 def sha(data):return hashlib.sha256(data).hexdigest()
@@ -48,13 +48,7 @@ def main():
         if len(candidates)>1:raise ValueError('Duplicate license ownership: '+f.name)
         n=candidates[0] if candidates else dist+'/licenses/'+f.name
         data[n]=f.read_bytes()
-    body=(source/'README.md').read_text(encoding='utf-8')
-    def link(m):
-        target=m.group(2)
-        if '://' in target or target.startswith('#'):return m.group(0)
-        base='https://raw.githubusercontent.com/lujiabo98/pypims-subgrid/main/' if m.group(1).startswith('!') else 'https://github.com/lujiabo98/pypims-subgrid/blob/main/'
-        return m.group(1)+'('+base+target+')'
-    body=re.sub(r'(!?\[[^\]]*\])\(([^)]+)\)',link,body)
+    body=render((source/'README.md').read_text(encoding='utf-8'))
     metadata=data[info[0]].decode('utf-8').replace('\r\n','\n')
     headers=metadata.split('\n\n',1)[0]
     data[info[0]]=(headers+'\n\n'+body+'\n').encode('utf-8')
