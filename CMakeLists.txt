@@ -30,7 +30,7 @@ set(CMAKE_CUDA_RUNTIME_LIBRARY Static)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 option(PYPIMS_ENABLE_AUDIT "Enable audit overrides and math diagnostics / 启用审计状态覆盖及数学诊断" OFF)
 set(PYPIMS_PYTHON_OUTPUT_DIR "" CACHE PATH "Python extension output directory")
-find_package(Python3 COMPONENTS Interpreter Development REQUIRED)
+find_package(Python3 COMPONENTS Interpreter Development.Module REQUIRED)
 set(PYBIND11_FINDPYTHON ON)
 # Offline installation is supported through pybind11_DIR.
 # 可通过 pybind11_DIR 指定离线安装的依赖。

@@ -17,7 +17,7 @@ def main():
     out=a.output.resolve();out.mkdir(parents=True,exist_ok=False)
     sha=hashlib.sha256(w.read_bytes()).hexdigest()
     source_url=w.as_uri()
-    lines=['package:','  name: '+name,'  version: 0.1.0','source:','  url: '+source_url,'  sha256: '+sha,'  no_unpack: true',
+    lines=['package:','  name: '+name,'  version: 0.1.0','source:','  url: '+source_url,'  sha256: '+sha,
            'build:','  number: 0','  string: py'+match[1]+'_'+('cuda12' if cuda else 'cpu')+'_0',
            '  script: "{{ PYTHON }} -m pip install --no-deps --no-index --no-build-isolation '+w.name+'"',
            'requirements:','  host:','    - python '+py,'    - pip','  run:']
