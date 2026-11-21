@@ -12,15 +12,15 @@ python -m pip install "pypims-subgrid[cuda12]"
 pypims-subgrid info
 ```
 
-本地 wheel 安装将包名替换为 wheel 路径。先安装 CPU wheel，需要 GPU 时再安装同版本 CUDA wheel。已验收二进制 wheel 不需要编译器。CPU 不需要 CUDA 或 NVIDIA 驱动；GPU 需要兼容驱动。CUDA 工具包是编译依赖，不是正常安装已验收 wheel 的必要条件。
+本地 wheel 安装将包名替换为 wheel 路径。先安装 CPU wheel，需要 GPU 时再安装同版本 CUDA wheel。已验收二进制 wheel 不需要编译器。首发版本将 rasterio 限制为低于 1.4.4，以便 glibc 2.17 系统使用兼容的二进制依赖，避免意外转入 GDAL 源码编译。CPU 不需要 CUDA 或 NVIDIA 驱动；GPU 需要兼容驱动。CUDA 工具包是编译依赖，不是正常安装已验收 wheel 的必要条件。
 
 Conda 发布使用所有者 channel，记录于 `packaging/publish.json`。发布前使用本地 recipe 构建，不将下方占位 channel 当作已可用：
 
 ```bash
 conda create -n sgs python=3.11
 conda activate sgs
-conda install -c YOUR_CHANNEL -c conda-forge pypims-subgrid
-conda install -c YOUR_CHANNEL -c conda-forge pypims-subgrid-cuda12
+conda install -c lujiabo98 -c conda-forge pypims-subgrid
+conda install -c lujiabo98 -c conda-forge pypims-subgrid-cuda12
 ```
 
 Linux 源码安装，从干净克隆和已准备依赖开始：

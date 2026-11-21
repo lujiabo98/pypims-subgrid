@@ -12,15 +12,15 @@ python -m pip install "pypims-subgrid[cuda12]"
 pypims-subgrid info
 ```
 
-For local wheels, replace the package name with the wheel path. Install the CPU wheel first, followed by the matching-version CUDA wheel when required. No compiler is needed for accepted binary wheels. CPU requires neither CUDA nor an NVIDIA driver; GPU requires a compatible driver. CUDA toolkits are build-time requirements, not required for normal accepted-wheel installation.
+For local wheels, replace the package name with the wheel path. Install the CPU wheel first, followed by the matching-version CUDA wheel when required. No compiler is needed for accepted binary wheels. The initial release limits rasterio to versions below 1.4.4 so that installation on glibc 2.17 can use its compatible binary wheels instead of unexpectedly compiling GDAL. CPU requires neither CUDA nor an NVIDIA driver; GPU requires a compatible driver. CUDA toolkits are build-time requirements, not required for normal accepted-wheel installation.
 
-Conda publication uses the owner's channel, recorded in `packaging/publish.json`. Until it is published, build the local recipe rather than treating the following channel placeholder as available:
+Conda publication uses the `lujiabo98` channel, recorded in `packaging/publish.json`. Until publication is verified, build the local recipe; the following registry commands describe the planned installation:
 
 ```bash
 conda create -n sgs python=3.11
 conda activate sgs
-conda install -c YOUR_CHANNEL -c conda-forge pypims-subgrid
-conda install -c YOUR_CHANNEL -c conda-forge pypims-subgrid-cuda12
+conda install -c lujiabo98 -c conda-forge pypims-subgrid
+conda install -c lujiabo98 -c conda-forge pypims-subgrid-cuda12
 ```
 
 Source installation on Linux, from a clean clone and prepared dependencies:

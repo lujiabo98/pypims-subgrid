@@ -8,12 +8,21 @@ import subprocess
 import sys
 from setuptools import Extension, find_packages, setup
 from setuptools.command.build_ext import build_ext
+from setuptools.command.build import build
 
 ROOT = Path(__file__).resolve().parent
 COMPONENT = os.environ.get("PYPIMS_DISTRIBUTION", "cpu")
 if COMPONENT not in ("cpu", "cuda12"):
     raise ValueError("PYPIMS_DISTRIBUTION must be cpu or cuda12")
 CUDA = COMPONENT == "cuda12"
+
+class ComponentBuild(build):
+    """Keep independently owned distributions out of each other's staging tree.
+    两个独立发行包使用不同的暂存目录，避免旧文件混入另一个 wheel。
+    """
+    def initialize_options(self):
+        super().initialize_options()
+        self.build_base = str(ROOT / "build" / COMPONENT)
 
 class CMakeBuild(build_ext):
     """Build the installed extension through the repository CMake entry point.
@@ -51,12 +60,12 @@ setup(
     long_description=(ROOT / "README.md").read_text(encoding="utf-8"),
     long_description_content_type="text/markdown", license="GPLv3",
     packages=find_packages(include=["pypims_subgrid_cuda", "pypims_subgrid_cuda.*"] if CUDA else ["pypims", "pypims.*"]),
-    ext_modules=[Extension("pypims_subgrid_cuda._backend" if CUDA else "pypims._flood_cpu", sources=[])], cmdclass={"build_ext": CMakeBuild},
+    ext_modules=[Extension("pypims_subgrid_cuda._backend" if CUDA else "pypims._flood_cpu", sources=[])], cmdclass={"build": ComponentBuild, "build_ext": CMakeBuild},
     python_requires=">=3.7,<3.12",
     extras_require={} if CUDA else {"cuda12": ["pypims-subgrid-cuda12==" + version["__version__"]]},
     entry_points={} if CUDA else {"console_scripts": ["pypims-subgrid=pypims.cli:main"]}, zip_safe=False, include_package_data=True,
     # Retain the upstream IO dependency family verified with v9.
     # 保留 v9 已验证的上游输入输出依赖系列，避免安装不兼容的新主版本。
     install_requires=["pypims-subgrid==" + version["__version__"]] if CUDA else ["numpy>=1.18,<2", "scipy>=1.4,<1.12", "matplotlib>=3.2,<3.9", "imageio",
-                      "pandas>=1.0,<2", "rasterio", "pyshp", "fiona"],
+                      "pandas>=1.0,<2", "rasterio<1.4.4", "pyshp", "fiona"],
 )

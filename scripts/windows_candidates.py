@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import time
+import zipfile
 
 
 def main():
@@ -42,31 +43,47 @@ def main():
             if not vc.exists():vc=args.tools/'msvc_14_44_sdk22621/MSVC'
             sdk=args.tools/'msvc_14_44_sdk22621/SDK';sdkver='10.0.22621.0';cuda=args.tools/'cuda_12_9_1_build'
             env=dict(os.environ)
-            env['PATH']=';'.join(map(str,[prefix,prefix/'Library/bin',prefix/'Scripts',vc/'bin/Hostx64/x64',
-                            args.tools/'msvc_14_44_sdk22621/runtime',sdk/'bin'/sdkver/'x64',cuda/'bin']))+';'+env['PATH']
+            # Do not inherit DLL paths from the queue worker's older environment.
+            # 不继承队列工作进程旧环境中的 DLL 路径。
+            env['PATH']=';'.join(map(str,[prefix/'Library/bin',prefix,prefix/'Scripts',vc/'bin/Hostx64/x64',
+                            args.tools/'msvc_14_44_sdk22621/runtime',sdk/'bin'/sdkver/'x64',cuda/'bin',
+                            Path(env['SystemRoot'])/'System32',Path(env['SystemRoot'])]))
             env['INCLUDE']=';'.join(map(str,[vc/'include']+[sdk/'Include'/sdkver/x for x in ('ucrt','shared','um','winrt','cppwinrt')]))
             env['LIB']=';'.join(map(str,[vc/'lib/x64',sdk/'Lib'/sdkver/'um/x64',sdk/'Lib'/sdkver/'ucrt/x64',cuda/'lib/x64']))
             env.update(CMAKE_GENERATOR='Ninja',CMAKE_BUILD_PARALLEL_LEVEL='4',CUDA_PATH=str(cuda),
                        NVCC_PREPEND_FLAGS='--use-local-env',PYTHONNOUSERSITE='1',OPENBLAS_NUM_THREADS='1',
-                       GDAL_DATA=str(prefix/'Library/share/gdal'))
+                       CONDA_PREFIX=str(prefix),GDAL_DATA=str(prefix/'Library/share/gdal'),
+                       PROJ_LIB=str(prefix/'Library/share/proj'),MPLBACKEND='Agg')
+            env.pop('GDAL_DRIVER_PATH',None)
             env.pop('PYTHONPATH',None);env.pop('PYTHONHOME',None)
             env['CMAKE_ARGS']='-DPYPIMS_ENABLE_OPENMP=ON -DCMAKE_CXX_COMPILER='+ (vc/'bin/Hostx64/x64/cl.exe').as_posix()
             env['PYPIMS_CUDA_ARCHITECTURES']='86-real;86-virtual;120-real;120-virtual'
             python=prefix/'python.exe'
             installed=run/(tag+'-installed')
+            owned=set()
             for kind in ('cpu','cuda12'):
                 out=run/(tag+'-'+kind);out.mkdir()
                 env['PYPIMS_DISTRIBUTION']=kind
                 command([python,'-m','pip','wheel',source,'--no-deps','--no-build-isolation','-w',out],tag+'-'+kind+'-build.log',env)
                 wheels=list(out.glob('*.whl'));assert len(wheels)==1
-                command([python,'-m','pip','install','--no-index','--no-deps','--target',installed,wheels[0]],tag+'-'+kind+'-install.log',env)
-                report['runs'].append(dict(python=version,backend=kind,wheel=str(wheels[0]),sha256=hashlib.sha256(wheels[0].read_bytes()).hexdigest(),status='built'))
+                repaired=out/'repaired';repaired.mkdir()
+                command([python,'-m','delvewheel','repair','--wheel-dir',repaired,wheels[0]],tag+'-'+kind+'-repair.log',env)
+                ready=list(repaired.glob('*.whl'));assert len(ready)==1
+                with zipfile.ZipFile(ready[0]) as archive:
+                    names={name for name in archive.namelist() if not name.endswith('/')}
+                unexpected=[name for name in names if name.startswith('pypims/' if kind=='cuda12' else 'pypims_subgrid_cuda/')]
+                if unexpected or owned.intersection(names):
+                    raise RuntimeError('Wheel ownership overlap: '+repr(unexpected+sorted(owned.intersection(names))))
+                owned.update(names)
+                command([python,'-m','pip','install','--no-index','--no-deps','--target',installed,ready[0]],tag+'-'+kind+'-install.log',env)
+                report['runs'].append(dict(python=version,backend=kind,wheel=str(ready[0]),sha256=hashlib.sha256(ready[0].read_bytes()).hexdigest(),status='built'))
                 save()
             # Child execution explicitly imports the installed candidate, not source.
             # 子进程显式导入已安装候选，不被源码目录遮蔽。
-            child="import sys,runpy;sys.path.insert(0,"+repr(str(installed))+");runpy.run_module('pypims.cli',run_name='__main__')"
+            bootstrap='import os,sys;cookie=os.add_dll_directory(os.path.join(sys.prefix,"Library","bin"));'
+            child=bootstrap+"import runpy;sys.path.insert(0,"+repr(str(installed))+");runpy.run_module('pypims.cli',run_name='__main__')"
             command([python,'-I','-c',child,'info'],tag+'-info.json',env)
-            tests="import sys,unittest;sys.path.insert(0,"+repr(str(installed))+");r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover("+repr(str(source/'tests'))+"));raise SystemExit(not r.wasSuccessful())"
+            tests=bootstrap+"import unittest;sys.path.insert(0,"+repr(str(installed))+");r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover("+repr(str(source/'tests'))+"));raise SystemExit(not r.wasSuccessful())"
             command([python,'-I','-c',tests],tag+'-unit.log',env)
             for kind in ('cpu','gpu','mgpu'):
                 for ratio in (1,2):
