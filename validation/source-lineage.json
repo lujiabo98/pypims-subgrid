@@ -1,0 +1,86 @@
+{
+  "schema": "pypims-source-lineage-v1",
+  "scope": {
+    "en": "Source provenance only; distribution installation and numerical acceptance are separate.",
+    "zh-CN": "仅记录源码来源；发行包安装与数值验收分别判定。"
+  },
+  "repository": {
+    "expected_public_name": "lujiabo98/pypims-subgrid",
+    "history_kind": "clean_import_with_new_commit_history"
+  },
+  "historical_research_releases": [
+    {
+      "tag": "sgs-v9-single",
+      "peeled_commit": "b7ece39b04364a6edf45652a2b9ae473cb79e3d4",
+      "role": "earlier_single_gpu_release",
+      "retained_in_private_research_history": true,
+      "commit_present_in_public_history": false,
+      "public_mapping": "historical_predecessor_only_no_source_equivalence_asserted"
+    },
+    {
+      "tag": "sgs-v9-multigpu",
+      "peeled_commit": "204afea590f6c26033138823afe143448be04cff",
+      "role": "earlier_single_node_n_gpu_release",
+      "retained_in_private_research_history": true,
+      "commit_present_in_public_history": false,
+      "public_mapping": "historical_predecessor_only_no_source_equivalence_asserted"
+    },
+    {
+      "tag": "sgs-v9-cpu",
+      "peeled_commit": "80d00736cc9865b47a1f7cc71e2b6ae740c39d3e",
+      "role": "accepted_research_numerical_baseline",
+      "retained_in_private_research_history": true,
+      "commit_present_in_public_history": false,
+      "public_mapping": "numerical_manifest_to_import"
+    }
+  ],
+  "public_import": {
+    "commit": "71cca081bdb85859e6f53e00da9754a33c448e34",
+    "tree": "e7b5424fc9e84ae68a40e15c600eb239fb03154a",
+    "has_parents": false,
+    "numerical_baseline_commit": "80d00736cc9865b47a1f7cc71e2b6ae740c39d3e",
+    "manifest": "validation/numerical-baseline.json",
+    "manifest_sha256_lf": "fd40ca4d6cbcfcb42ad6630eab0d44c40127513cbf5631082c03d41189f0eab4",
+    "normalization": "CRLF to LF only",
+    "listed_files": 142,
+    "import_files_matching_baseline": 142,
+    "verification": {
+      "en": "Every listed file at the preserved research baseline commit and at the public import commit was read locally with git show, normalized as declared, and compared to its baseline SHA-256.",
+      "zh-CN": "逐一在本地使用 git show 读取保留的研究基线提交和公开导入提交中的清单文件，仅按声明归一化换行，再核对基线 SHA-256。"
+    },
+    "limits": {
+      "en": "This is a mapping for the listed files, not equality of the complete repository tree, package layout, build configuration or binary ABI.",
+      "zh-CN": "此映射只覆盖清单文件，不表示整个仓库树、包目录、构建配置或二进制 ABI 完全相同。"
+    },
+    "research_baseline_files_matching_manifest": 142
+  },
+  "declared_numerical_file_delta_after_import": {
+    "commit": "6cb86d32bcff7181631e915a2e5c77ebcab8591c",
+    "files_unchanged": 141,
+    "output_only_patch_files": [
+      "pypims/apps/cudaFloodSolversPybind/cuda_flood_solvers.cu"
+    ],
+    "patch_definition": "validation/numerical-baseline.json#output_only_patches",
+    "regression_summary": "validation/output-maximum-regression.json",
+    "checker": "scripts/check_numerics.py",
+    "meaning": {
+      "en": "The declared maximum-depth output patch is reversed exactly before comparison with the original listed hash. It initializes the running maximum with t=0; conserved-state updates and time steps are unchanged.",
+      "zh-CN": "核查时精确逆转已声明的最大水深输出补丁，再与原清单哈希比较。该补丁使逐步最大图包含 t=0，不改变守恒状态更新或时间步。"
+    }
+  },
+  "reproducibility_boundary": {
+    "private_history": {
+      "en": "The historical tags and research commit objects belong to the preserved private project history. They are provenance identifiers, not checkout targets available in this clean public repository.",
+      "zh-CN": "历史标签及研究提交对象属于保留的私有项目历史，是来源标识，不是本干净公开仓库可检出的目标。"
+    },
+    "public_source": {
+      "en": "Use the public import commit or a public release commit/tag together with the source manifest and exact patch checker. Public version tags are created only by the release procedure.",
+      "zh-CN": "使用公开导入提交或公开发布提交/标签，并结合源码清单与精确补丁检查器核对。公开版本标签仅由正式发布流程创建。"
+    },
+    "binary_acceptance_manifest": "packaging/acceptance.json",
+    "acceptance_rule": {
+      "en": "A source-lineage match or successful build does not transfer the research binary acceptance to a new native binary. Pending or missing complete-event evidence remains pending.",
+      "zh-CN": "源码谱系匹配或构建成功不能把研究二进制的验收转移给新的原生二进制；缺失或待完成的完整事件证据仍为待验收。"
+    }
+  }
+}

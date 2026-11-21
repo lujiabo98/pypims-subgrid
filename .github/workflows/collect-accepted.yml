@@ -1,0 +1,56 @@
+name: Collect complete accepted distribution artifacts
+on:
+  workflow_dispatch:
+    inputs:
+      sources_json:
+        required: true
+        type: string
+        description: Explicit same-repository providers, outer hashes and member mappings
+permissions:
+  contents: read
+  actions: read
+jobs:
+  collect:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      # Refuse pending numerical/installation evidence before downloading packages.
+      # 数值或安装证据未通过时，在下载产物前拒绝执行。
+      - run: python scripts/collect_accepted.py preflight --manifest packaging/acceptance.json
+      - name: Read the explicit provider specification
+        env:
+          SOURCES_JSON: ${{ inputs.sources_json }}
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          value=json.loads(os.environ['SOURCES_JSON'])
+          Path('sources.json').write_text(json.dumps(value),encoding='utf-8')
+          PY
+      - name: Collect checksum-accepted packages without publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/collect_accepted.py collect --manifest packaging/acceptance.json --sources sources.json --repository "$GITHUB_REPOSITORY" --cache provider-cache --output accepted --receipt collection-receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: accepted-distribution
+          path: accepted/
+          include-hidden-files: true
+          if-no-files-found: error
+      # Existing publishers merge every artifact in a run, so upload packages only.
+      # 原发布流程合并同一次运行的全部附件，因此本次只上传产物，把证据写入摘要。
+      - name: Record collection evidence outside publication inputs
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a',encoding='utf-8') as stream:
+              stream.write('## Accepted collection / 已验收产物汇总\n\n```json\n')
+              stream.write(Path('collection-receipt.json').read_text(encoding='utf-8'))
+              stream.write('\n```\n')
+          PY
