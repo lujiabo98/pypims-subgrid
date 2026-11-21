@@ -45,11 +45,11 @@ SFINCS 论文使用 v2.1.1，核查源码为 v2.5.0，两者分开登记。查�
 
 | 实现 | 负责内容 |
 |---|---|
-| [SubGridSampling.py](validation.zh-CN.md) | 总域几何表与储水反查 |
-| [cuda_advection_NSWEs.h](validation.zh-CN.md) | 表、状态定义和共享查表 |
-| [cuda_advection_NSWEs.cu](validation.zh-CN.md) | 面重构、HLLC 和供水限制 |
-| [cuda_friction.cu](validation.zh-CN.md) | v9 隐式摩阻 |
-| [cuda_flood_solvers.cu](validation.zh-CN.md) | 加载、时间积分、源项与输出 |
+| [SubGridSampling.py](../pypims/IO/SubGridSampling.py) | 总域几何表与储水反查 |
+| [cuda_advection_NSWEs.h](../pypims/lib/include/operators/cuda_advection_NSWEs.h) | 表、状态定义和共享查表 |
+| [cuda_advection_NSWEs.cu](../pypims/lib/src/operators/cuda_advection_NSWEs.cu) | 面重构、HLLC 和供水限制 |
+| [cuda_friction.cu](../pypims/lib/src/operators/cuda_friction.cu) | v9 隐式摩阻 |
+| [cuda_flood_solvers.cu](../pypims/apps/cudaFloodSolversPybind/cuda_flood_solvers.cu) | 加载、时间积分、源项与输出 |
 
 ## 结论边界
 

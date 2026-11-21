@@ -45,11 +45,11 @@ The SFINCS paper uses v2.1.1; the inspected source uses v2.5.0. These versions a
 
 | Implementation | Responsibility |
 |---|---|
-| [SubGridSampling.py](validation.md) | Global geometry tables and inverse storage |
-| [cuda_advection_NSWEs.h](validation.md) | Table/state definitions and common lookup |
-| [cuda_advection_NSWEs.cu](validation.md) | Face reconstruction, HLLC and donor limiting |
-| [cuda_friction.cu](validation.md) | v9 implicit friction |
-| [cuda_flood_solvers.cu](validation.md) | Loading, time integration, sources and output |
+| [SubGridSampling.py](../pypims/IO/SubGridSampling.py) | Global geometry tables and inverse storage |
+| [cuda_advection_NSWEs.h](../pypims/lib/include/operators/cuda_advection_NSWEs.h) | Table/state definitions and common lookup |
+| [cuda_advection_NSWEs.cu](../pypims/lib/src/operators/cuda_advection_NSWEs.cu) | Face reconstruction, HLLC and donor limiting |
+| [cuda_friction.cu](../pypims/lib/src/operators/cuda_friction.cu) | v9 implicit friction |
+| [cuda_flood_solvers.cu](../pypims/apps/cudaFloodSolversPybind/cuda_flood_solvers.cu) | Loading, time integration, sources and output |
 
 ## Interpretation limits
 

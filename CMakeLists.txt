@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(pypims_sgs VERSION 0.0.3 LANGUAGES CXX)
+project(pypims_sgs VERSION 0.1.0 LANGUAGES CXX)
 set(PYPIMS_BUILD_COMPONENT "cpu" CACHE STRING "cpu, cuda or all / 构建组件")
 set_property(CACHE PYPIMS_BUILD_COMPONENT PROPERTY STRINGS cpu cuda all)
 if(NOT PYPIMS_BUILD_COMPONENT MATCHES "^(cpu|cuda|all)$")
