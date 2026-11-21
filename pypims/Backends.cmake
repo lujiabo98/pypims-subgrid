@@ -44,6 +44,14 @@ function(pypims_backend TARGET CUDA_FLAG DESTINATION)
   endif()
   pybind11_add_module(${TARGET} MODULE apps/cudaFloodSolversPybind/flood_solvers_pybind.cc)
   target_link_libraries(${TARGET} PRIVATE ${TARGET}_core)
+  if(PYPIMS_STATIC_CXX_RUNTIME)
+    if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" OR NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
+      message(FATAL_ERROR "PYPIMS_STATIC_CXX_RUNTIME requires GNU/Clang on Linux")
+    endif()
+    # Link portability does not change floating-point compilation options.
+    # 链接层便携性选项不改变浮点运算的编译选项。
+    target_link_options(${TARGET} PRIVATE -static-libstdc++ -static-libgcc -Wl,--exclude-libs,ALL)
+  endif()
   string(REPLACE ";" "," CUDA_TARGETS "${CMAKE_CUDA_ARCHITECTURES}")
   target_compile_definitions(${TARGET} PRIVATE PYPIMS_MODULE_NAME=${TARGET} PYPIMS_HAS_OPENMP=$<BOOL:${PYPIMS_ENABLE_OPENMP}>
     PYPIMS_CUDA_VERSION="${CMAKE_CUDA_COMPILER_VERSION}" PYPIMS_CUDA_TARGETS="${CUDA_TARGETS}")

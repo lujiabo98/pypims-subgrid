@@ -31,6 +31,25 @@ flood.run_mgpus(case_dir)
 
 Choose one explicit backend for each prepared case. CPU threads do not imply GPU partitions; N-GPU uses allocated logical devices and is not fixed at two cards.
 
+## Carlisle research benchmark
+
+The accepted research baseline compares a 5 m HF simulation with four SGS grids over 245700 s. All rows share CFL 0.0625, 1000 hydraulic levels, Manning n=0.055, the same 600×920-pixel physical evaluation domain and a 0.03 m wet threshold. These are HF-reference results; new 0.1.0 artifact acceptance remains pending.
+
+| Grid / m | Coarsening | Maximum-depth RMSE / m | CSI |
+|---|---:|---:|---:|
+| 25 | 5 | 0.149563 | 0.925269 |
+| 50 | 10 | 0.223999 | 0.882169 |
+| 100 | 20 | 0.497515 | 0.783485 |
+| 200 | 40 | 0.765613 | 0.645789 |
+
+![HF and four SGS maximum-depth maps](docs/figures/carlisle/maximum_depth.en.png)
+
+The [full bilingual example](docs/carlisle.md) includes SG−HF bias, extent and error maps, process curves, all 18 point peaks, and data/figure hashes. Coarsening trades detail for computational cost; no roughness, forcing or correction coefficient was fitted to improve these scores.
+
+## Method references
+
+The storage and fine-geometry concepts refer to Casulli, [*A high-resolution wetting and drying algorithm for free-surface hydrodynamics*](https://doi.org/10.1002/fld.1896), and Volp et al., [*A finite volume approach for shallow water flow accounting for high-resolution bathymetry and roughness data*](https://doi.org/10.1002/wrcr.20324). The [method/source map](docs/method.md) distinguishes adopted concepts from SFINCS, ADCIRC and MPAS comparisons, with versions and limitations; this extension does not replace its finite-volume equations with those other solvers.
+
 ## Use and reproduce
 
 - [Workstation/HPC installation, runs and postprocessing](docs/operations.md)

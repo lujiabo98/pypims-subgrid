@@ -21,9 +21,13 @@ def main():
     parser.add_argument('--python-versions',nargs='+',choices=['3.10','3.11'],default=['3.10','3.11'])
     args=parser.parse_args()
     root=args.root.resolve();root.mkdir(parents=True,exist_ok=True)
-    source=Path(__file__).resolve().parents[1]
+    frozen_source=Path(__file__).resolve().parents[1]
     run=root/('candidate-'+time.strftime('%Y%m%dT%H%M%S',time.gmtime()));run.mkdir()
-    report=dict(status='running',runs=[],source=str(source),run=str(run))
+    # Place compiler intermediates with the F-drive candidate, not the queue cache.
+    # 编译中间文件随 F 盘候选保存，不写入空间紧张的队列暂存盘。
+    source=run/'source'
+    shutil.copytree(str(frozen_source),str(source),ignore=shutil.ignore_patterns('.git','build','__pycache__','*.egg-info'))
+    report=dict(status='running',runs=[],source=str(source),frozen_source=str(frozen_source),run=str(run))
     def save():
         (run/'results.json').write_text(json.dumps(report,indent=2)+'\n')
     def command(cmd,log,env=None):

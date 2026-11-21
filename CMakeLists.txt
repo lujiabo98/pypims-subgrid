@@ -11,6 +11,7 @@ if(NOT PYPIMS_BUILD_COMPONENT STREQUAL "cpu")
 endif()
 option(PYPIMS_ENABLE_CUDA "Build explicit GPU backends / 构建显式 GPU 后端" ${CUDA_DEFAULT})
 option(PYPIMS_ENABLE_OPENMP "Enable CPU OpenMP / 启用 CPU OpenMP" ON)
+option(PYPIMS_STATIC_CXX_RUNTIME "Link GNU C++ runtime statically for portable Linux wheels / 为便携 Linux wheel 静态链接 GNU C++ 运行库" OFF)
 # Select the target GPU explicitly. / 显式指定目标显卡。
 if(PYPIMS_ENABLE_CUDA)
 if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)

@@ -31,6 +31,25 @@ flood.run_mgpus(case_dir)
 
 每个已准备案例显式选择一种后端。CPU 线程不对应 GPU 分区；N GPU 使用已分配逻辑设备，不固定为两张卡。
 
+## Carlisle 研究基准
+
+已验收研究基线以 5 m HF 模拟与四档 SGS 对照，时段为 245700 s。所有行使用相同的 CFL 0.0625、1000 层水力表、Manning n=0.055、600×920 像元共同物理评价域和 0.03 m 湿阈值。这些是 HF 模拟参照结果；新的 0.1.0 产物验收仍待完成。
+
+| 网格 / m | 粗化倍数 | 最大水深 RMSE / m | CSI |
+|---|---:|---:|---:|
+| 25 | 5 | 0.149563 | 0.925269 |
+| 50 | 10 | 0.223999 | 0.882169 |
+| 100 | 20 | 0.497515 | 0.783485 |
+| 200 | 40 | 0.765613 | 0.645789 |
+
+![HF 与四档 SGS 的最大水深图](docs/figures/carlisle/maximum_depth.zh-CN.png)
+
+[完整双语示例](docs/carlisle.zh-CN.md) 同时提供 SG−HF 偏差、范围及误差图、过程线、全部 18 点峰值和数据／图件哈希。粗化以细节换取计算效率；这些分数没有通过拟合糙率、驱动或修正系数获得。
+
+## 方法参考
+
+蓄水与细几何概念参考 Casulli 的 [*A high-resolution wetting and drying algorithm for free-surface hydrodynamics*](https://doi.org/10.1002/fld.1896)，以及 Volp 等的 [*A finite volume approach for shallow water flow accounting for high-resolution bathymetry and roughness data*](https://doi.org/10.1002/wrcr.20324)。[方法／源码对应说明](docs/method.zh-CN.md) 区分实际采用的概念与 SFINCS、ADCIRC、MPAS 的对照，列出版本及限制；本扩展不以这些其他求解器的方程替换自身有限体积方程。
+
 ## 使用与复现
 
 - [工作站／HPC 安装、运行与后处理](docs/operations.zh-CN.md)

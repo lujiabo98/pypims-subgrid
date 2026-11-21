@@ -1,4 +1,6 @@
 include README.md README.zh-CN.md LICENSE.txt authors.md CMakeLists.txt pyproject.toml
+include THIRD_PARTY.md
+recursive-include licenses *.txt
 recursive-include pypims *.py *.cc *.cu *.h *.cuh *.cmake CMakeLists.txt *.npy *.gz *.png *.asc *.csv
 recursive-include pypims_subgrid_cuda *.py
 recursive-include examples *.py *.json
