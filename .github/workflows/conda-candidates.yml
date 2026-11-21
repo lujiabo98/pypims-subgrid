@@ -65,10 +65,10 @@ jobs:
           CUDA_MIN=12.8
           if [[ "$RUNNER_OS" == Windows ]]; then CUDA_MIN=12.9; fi
           python scripts/conda_recipe.py --wheel selected-wheels/pypims_subgrid_cuda12-*.whl --output recipe-cuda --cuda-min "$CUDA_MIN"
-          conda build recipe-cpu --override-channels -c conda-forge --output-folder conda-artifacts
-          conda index conda-artifacts
+          python -c "import sys; from conda_build.cli.main_build import execute; sys.exit(execute())" recipe-cpu --override-channels -c conda-forge --output-folder conda-artifacts
+          python -m conda_index conda-artifacts
           LOCAL_CHANNEL=$(python -c 'from pathlib import Path; print(Path("conda-artifacts").resolve().as_uri())')
-          conda build recipe-cuda --override-channels -c "$LOCAL_CHANNEL" -c conda-forge --output-folder conda-artifacts
+          python -c "import sys; from conda_build.cli.main_build import execute; sys.exit(execute())" recipe-cuda --override-channels -c "$LOCAL_CHANNEL" -c conda-forge --output-folder conda-artifacts
       - name: Fresh conda installation outside the source tree
         run: |
           LOCAL_CHANNEL=$(python -c 'from pathlib import Path; print(Path("conda-artifacts").resolve().as_uri())')

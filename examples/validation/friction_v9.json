@@ -74,7 +74,7 @@
       1348.5395132042213,
       2.707405226853009e-08
     ],
-    "source": "D:\\LabCompute\\experiments\\pypims-subgrid\\carlisle\\r2_cfl050\\Coarse_100m\\output\\local_steps.bin"
+    "source": "round2/r2_cfl050/Coarse_100m/output/local_steps.bin"
   },
   {
     "name": "r2_cfl050_200",
@@ -112,7 +112,7 @@
       28401.60628495241,
       0.00464874310923162
     ],
-    "source": "D:\\LabCompute\\experiments\\pypims-subgrid\\carlisle\\r2_cfl050\\Coarse_200m\\output\\local_steps.bin"
+    "source": "round2/r2_cfl050/Coarse_200m/output/local_steps.bin"
   },
   {
     "name": "r2_cfl025_100",
@@ -150,7 +150,7 @@
       44.525187691832556,
       0.21000901972336844
     ],
-    "source": "D:\\LabCompute\\experiments\\pypims-subgrid\\carlisle\\r2_cfl025\\Coarse_100m\\output\\local_steps.bin"
+    "source": "round2/r2_cfl025/Coarse_100m/output/local_steps.bin"
   },
   {
     "name": "r2_cfl025_200",
@@ -188,6 +188,6 @@
       306.28121228543097,
       0.005272265153588485
     ],
-    "source": "D:\\LabCompute\\experiments\\pypims-subgrid\\carlisle\\r2_cfl025\\Coarse_200m\\output\\local_steps.bin"
+    "source": "round2/r2_cfl025/Coarse_200m/output/local_steps.bin"
   }
 ]
