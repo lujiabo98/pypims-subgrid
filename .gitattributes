@@ -4,7 +4,11 @@
 *.png binary
 
 # Preserve inherited source bytes, including historical whitespace.
-# �����̳�Դ���ֽڼ���ʷ�հף������޹����š�
+# 保留继承源码字节及历史空白，避免无关重排。
 pypims/lib/** -whitespace
 pypims/apps/** -whitespace
 pypims/IO/** -whitespace
+
+# Keep vendor originals and their hashes identical on every platform.
+# 在各平台保留厂商原件的相同字节，确保哈希一致。
+licenses/** -text
