@@ -16,12 +16,14 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-22.04, windows-2022]
+        openmp: ['ON', 'OFF']
     runs-on: ${{ matrix.os }}
     env:
       GH_TOKEN: ${{ github.token }}
       CANDIDATE_TAG: ${{ inputs.candidate_tag }}
       SDIST_SHA256: ${{ inputs.sdist_sha256 }}
       CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      CMAKE_ARGS: -DPYPIMS_ENABLE_OPENMP=${{ matrix.openmp }}
     steps:
       - uses: actions/setup-python@v5
         with:
@@ -37,14 +39,16 @@ jobs:
           python -m pip install cmake==3.27.9 pybind11==2.10.4 setuptools wheel
           python -m pip wheel pypims_subgrid-0.1.0.tar.gz --no-deps --no-build-isolation --wheel-dir built-source
       - name: Install the source-built wheel and run ordinary-grid and SGS controls
+        env:
+          EXPECT_OPENMP: ${{ matrix.openmp }}
         run: |
           python -c "import glob,subprocess,sys; files=glob.glob('built-source/*.whl'); assert len(files)==1; subprocess.check_call([sys.executable,'-m','pip','install',files[0]])"
           python -m pypims.cli info > source-backend-info.json
-          python -m pypims.cli smoke --backend cpu --threads 2 --ratio 1 --case source-grid
-          python -m pypims.cli smoke --backend cpu --threads 2 --ratio 2 --case source-subgrid
+          python -c "import os; from pypims import flood; info=flood.backend_info('cpu'); assert info['available']; assert info['openmp']==(os.environ['EXPECT_OPENMP']=='ON'); assert not flood.backend_info('cuda')['available']"
+          python -c "import os,subprocess,sys; threads='2' if os.environ['EXPECT_OPENMP']=='ON' else '1'; [subprocess.check_call([sys.executable,'-m','pypims.cli','smoke','--backend','cpu','--threads',threads,'--ratio',str(r),'--case','source-grid' if r==1 else 'source-subgrid']) for r in (1,2)]"
       - uses: actions/upload-artifact@v4
         with:
-          name: source-build-${{ matrix.os }}
+          name: source-build-${{ matrix.os }}-openmp-${{ matrix.openmp }}
           path: |
             built-source/*.whl
             source-backend-info.json
