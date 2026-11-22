@@ -1,0 +1,60 @@
+name: Prepare clean Linux Python 3.11 dependencies and CJK font
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-22.04
+    env:
+      CONDA_OVERRIDE_GLIBC: '2.17'
+      CONDA_OVERRIDE_ARCHSPEC: x86_64
+      CONDA_OVERRIDE_ARCHSPEC: x86_64
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          activate-environment: sgs-clean-311
+          python-version: '3.11'
+          channels: conda-forge
+          channel-priority: strict
+          auto-activate-base: false
+      - name: Prepare dependencies without pypims or CUDA
+        run: |
+          conda install -y --override-channels -c conda-forge python=3.11 numpy=1.24 scipy=1.11 pandas=1.5 matplotlib-base=3.8.4 'rasterio<1.4.4' 'pillow<12.3' fiona imageio pyshp pip conda-pack
+          python - <<'PY'
+          import importlib.util,json,re,sys
+          from pathlib import Path
+          import numpy,pandas,scipy,rasterio,fiona
+          assert importlib.util.find_spec('pypims') is None
+          assert importlib.util.find_spec('pypims_subgrid_cuda') is None
+          banned=re.compile(r'^(pypims|cuda(?:$|[-_])|cudatoolkit|nvidia[-_]|libcu(?:blas|fft|rand|solver|sparse)|cudnn|cutensor|nccl|cupy)')
+          records=[json.loads(p.read_text()) for p in (Path(sys.prefix)/'conda-meta').glob('*.json')]
+          assert not [r['name'] for r in records if banned.match(r['name'].lower())]
+          print('DEPENDENCY_ONLY_PREFIX',len(records),numpy.__version__,pandas.__version__)
+          PY
+          mkdir -p export/font
+          conda list --explicit > export/packages-explicit-py311.txt
+          conda-pack -n sgs-clean-311 -o export/python311-linux-glibc217.tar.gz
+      - name: Retain an open CJK font and its original license
+        run: |
+          curl -fL --retry 3 https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf -o export/font/NotoSansCJKsc-Regular.otf
+          curl -fL --retry 3 https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/LICENSE -o export/font/OFL.txt
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          from matplotlib.ft2font import FT2Font
+          r=Path('export');f=r/'font/NotoSansCJKsc-Regular.otf'
+          assert f.read_bytes()[:4]==b'OTTO'
+          font=FT2Font(str(f));assert all(font.get_char_index(ord(c)) for c in '水深洪水模拟亚网格')
+          rows=[dict(path=p.relative_to(r).as_posix(),bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in sorted(r.rglob('*')) if p.is_file()]
+          (r/'transfer-manifest.json').write_text(json.dumps(dict(scope='Dependency preparation only, not installation or numerical acceptance',python='3.11',solver_virtual_targets=dict(__glibc='2.17',__archspec='x86_64'),contains_pypims=False,contains_cuda_packages=False,font_source_ref='notofonts/noto-cjk Sans2.004',font_license='SIL Open Font License 1.1, unmodified',font_source_url='https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf',font_license_url='https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/LICENSE',files=rows),indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python311-linux-clean-dependencies
+          path: export/*
+          if-no-files-found: error
