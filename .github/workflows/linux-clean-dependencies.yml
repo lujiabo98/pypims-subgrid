@@ -9,7 +9,6 @@ jobs:
     env:
       CONDA_OVERRIDE_GLIBC: '2.17'
       CONDA_OVERRIDE_ARCHSPEC: x86_64
-      CONDA_OVERRIDE_ARCHSPEC: x86_64
     defaults:
       run:
         shell: bash -el {0}
