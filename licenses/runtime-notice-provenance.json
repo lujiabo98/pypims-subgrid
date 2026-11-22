@@ -1,8 +1,8 @@
 {
   "schema": "pypims-native-runtime-notices-v1",
   "scope": {
-    "en": "Inventory of bundled runtime files, link configuration and preserved original documents. This record is not a legal opinion or numerical acceptance.",
-    "zh-CN": "记录捆绑运行文件、链接配置及保留原件，不构成法律意见或数值验收。"
+    "en": "Inventory of bundled runtime files, actual native-build dependencies, retained third-party headers, link configuration and preserved original documents. This record is not a legal opinion or numerical acceptance.",
+    "zh-CN": "记录捆绑运行文件、实际原生构建依赖、保留的第三方头文件、链接配置及保留原件，不构成法律意见或数值验收。"
   },
   "observed_inventory": "eight Windows/Linux cp310/cp311 candidate wheels, refreshed-c10",
   "runtime_payloads": [
@@ -124,6 +124,128 @@
       "bytes": 63021,
       "sha256": "e2c71babfd18a8e69542dd7e9ca018f9caa438094001a58e6bc4d8c999bf0d07",
       "role": "original license delivered with the checked CUDA toolkits"
+    },
+    {
+      "path": "licenses/pybind11-2.10.4-LICENSE.txt",
+      "bytes": 1684,
+      "sha256": "83965b843b98f670d3a85bd041ed4b372c8ec50d7b4a5995a83ac697ba675dcb",
+      "role": "original pybind11 2.10.4 BSD license",
+      "vendor_original_url": "https://raw.githubusercontent.com/pybind/pybind11/v2.10.4/LICENSE"
+    },
+    {
+      "path": "licenses/Hemi-v2.0-beta-LICENSE.txt",
+      "bytes": 1532,
+      "sha256": "551a46b37844285e7cf775773c2ecb857d64b75b67908846215fd53d0d337bbd",
+      "role": "original Hemi v2.0-beta BSD license referenced by the retained Hemi utility headers",
+      "vendor_original_url": "https://raw.githubusercontent.com/harrism/hemi/v2.0-beta/LICENSE"
+    },
+    {
+      "path": "licenses/CCCL-LICENSE.txt",
+      "bytes": 33838,
+      "sha256": "01b767dcd7d36f42efb608076741cf83f154a995e198028cb698aadc3a43b63b",
+      "role": "original aggregate CCCL license; identical in checked v2.7.0 and v2.8.2 sources",
+      "vendor_original_url": "https://raw.githubusercontent.com/NVIDIA/cccl/v2.8.2/LICENSE",
+      "also_identical_vendor_original_url": "https://raw.githubusercontent.com/NVIDIA/cccl/v2.7.0/LICENSE"
+    },
+    {
+      "path": "licenses/CCCL-Thrust-LICENSE.txt",
+      "bytes": 13968,
+      "sha256": "9e42656b2b02223cee05e2344fee5673d9d5b731ac686ad1e3e543ace6ea6b95",
+      "role": "original Thrust license including its specific exceptions and notices; identical in checked v2.7.0 and v2.8.2 sources",
+      "vendor_original_url": "https://raw.githubusercontent.com/NVIDIA/cccl/v2.8.2/thrust/LICENSE",
+      "also_identical_vendor_original_url": "https://raw.githubusercontent.com/NVIDIA/cccl/v2.7.0/thrust/LICENSE"
+    },
+    {
+      "path": "licenses/CCCL-CUB-LICENSE.txt",
+      "bytes": 1578,
+      "sha256": "2e15eba2e130f3e80d9e91724c7dce3781ce99316324681ff54b00c1fc9759b3",
+      "role": "original CUB BSD license; identical in checked v2.7.0 and v2.8.2 sources",
+      "vendor_original_url": "https://raw.githubusercontent.com/NVIDIA/cccl/v2.8.2/cub/LICENSE.TXT",
+      "also_identical_vendor_original_url": "https://raw.githubusercontent.com/NVIDIA/cccl/v2.7.0/cub/LICENSE.TXT"
+    },
+    {
+      "path": "licenses/CCCL-libcupp-LICENSE.txt",
+      "bytes": 28080,
+      "sha256": "f2905be651fc32d33ad754a74e318e0a19eae7a134a23b1b1a4eb7496bfc1d93",
+      "role": "original libcu++/libcudacxx license with LLVM exceptions and other included notices; identical in checked v2.7.0 and v2.8.2 sources",
+      "vendor_original_url": "https://raw.githubusercontent.com/NVIDIA/cccl/v2.8.2/libcudacxx/LICENSE.TXT",
+      "also_identical_vendor_original_url": "https://raw.githubusercontent.com/NVIDIA/cccl/v2.7.0/libcudacxx/LICENSE.TXT"
     }
-  ]
+  ],
+  "native_build_and_header_components": [
+    {
+      "component": "pybind11",
+      "version": "2.10.4",
+      "role": "Configured pybind11::module binding dependency; C++ binding source includes pybind11/pybind11.h. The preserved original matches the installed pybind11 2.10.4 distribution license.",
+      "notice": "licenses/pybind11-2.10.4-LICENSE.txt",
+      "vendor_url": "https://github.com/pybind/pybind11/tree/v2.10.4"
+    },
+    {
+      "component": "Hemi",
+      "retained_header_version_macro": 200000,
+      "retained_headers": [
+        "pypims/lib/include/utilities/hemi.h",
+        "pypims/lib/include/utilities/hemi_error.h"
+      ],
+      "role": "Retained upstream-derived utility headers identify the Hemi project and refer to its root BSD license. The v2.0-beta original is preserved; local headers are not asserted to be byte-identical to this tag.",
+      "notice": "licenses/Hemi-v2.0-beta-LICENSE.txt",
+      "vendor_url": "https://github.com/harrism/hemi/tree/v2.0-beta"
+    },
+    {
+      "component": "CUDA C++ Core Libraries (CCCL)",
+      "versions_by_checked_toolkit": {
+        "Linux CUDA 12.8.0": {
+          "THRUST_VERSION": 200700,
+          "CUB_VERSION": 200700,
+          "version": "2.7.0"
+        },
+        "Windows CUDA 12.9.1 build toolkit": {
+          "THRUST_VERSION": 200802,
+          "CUB_VERSION": 200802,
+          "version": "2.8.2"
+        }
+      },
+      "direct_source_includes": [
+        "thrust/device_ptr.h",
+        "thrust/device_vector.h",
+        "thrust/host_vector.h",
+        "thrust/reduce.h"
+      ],
+      "role": "CUDA source includes Thrust; the corresponding CCCL distribution includes CUB and libcu++/libcudacxx used by the toolkit header implementation. Aggregate and component original texts are preserved without asserting that every component emits code in every translation unit.",
+      "notices": [
+        "licenses/CCCL-LICENSE.txt",
+        "licenses/CCCL-Thrust-LICENSE.txt",
+        "licenses/CCCL-CUB-LICENSE.txt",
+        "licenses/CCCL-libcupp-LICENSE.txt"
+      ],
+      "checked_tag_license_bytes_identical": true,
+      "included_notices": "Original Thrust exceptions and included Boost notices, CUB BSD text, and libcu++ Apache/LLVM exceptions and other included notices remain intact.",
+      "vendor_urls": [
+        "https://github.com/NVIDIA/cccl/tree/v2.7.0",
+        "https://github.com/NVIDIA/cccl/tree/v2.8.2"
+      ]
+    }
+  ],
+  "dependency_inventory_scope": {
+    "checked_inputs": "Active root CMakeLists.txt and pypims/Backends.cmake, native source include census, retained Hemi headers, checked toolkits, and eight candidate wheel native dependency/runtime payload records.",
+    "configured_external_native_dependencies": [
+      "CPython development API",
+      "pybind11",
+      "Threads / platform threading API",
+      "OpenMP runtime",
+      "CUDA toolkit when enabled"
+    ],
+    "no_direct_configured_or_included_libraries_found": [
+      "Eigen",
+      "Boost"
+    ],
+    "boost_distinction": "This direct-dependency finding does not remove the Boost notices included within the original Thrust license.",
+    "separately_installed_not_copied_into_wheels": [
+      "CPython interpreter and standard library",
+      "operating-system C/math/thread/loader libraries",
+      "NVIDIA driver",
+      "Python dependencies such as NumPy/SciPy/pandas/Matplotlib/Rasterio/Fiona"
+    ],
+    "limitations": "This is a finite source/build/payload inventory, not a claim that unrelated packages in a build environment are distributed by this project or a legal licensing determination."
+  }
 }

@@ -1,4 +1,4 @@
-# Third-party runtime notices / 第三方运行库说明
+# Third-party notices / 第三方依赖说明
 
 The original pypims/HiPIMS authors and GPLv3 text are retained in `authors.md` and `LICENSE.txt`. The project license does not replace the notices of its dependencies.
 
@@ -15,6 +15,18 @@ The checked Windows CPU and CUDA wheels bundle `msvcp140.dll` and `vcomp140.dll`
 The CUDA modules statically incorporate CUDA runtime/device-runtime components; the Windows link records explicitly contain `cudart_static.lib` and `cudadevrt.lib`. The wheels do not contain a separate cudart DLL/shared object, and CPU-only modules do not link the CUDA runtime. [NVIDIA-CUDA-EULA.txt](licenses/NVIDIA-CUDA-EULA.txt) preserves the original delivered license and notices without alteration. The checked Linux CUDA 12.8.0 `EULA.txt` and Windows CUDA 12.9.1 build-toolkit `LICENSE` have identical content hashes. Their text says "Last updated: January 12, 2024"; NVIDIA's [online CUDA 12.9.1 archive](https://docs.nvidia.com/cuda/archive/12.9.1/eula/index.html) instead displays January 7, 2025. This inventory records that difference, preserves the delivered original, and does not decide legal applicability or claim that the online and delivered texts are identical. NVIDIA drivers are installed separately and are not bundled.
 
 CUDA 模块静态包含 CUDA runtime/device-runtime 组件；Windows 链接记录明确列出 `cudart_static.lib` 和 `cudadevrt.lib`。wheel 没有单独捆绑 cudart DLL/共享库，CPU-only 模块不链接 CUDA runtime。上述 NVIDIA 文件原样保留实际交付的许可与声明。已核查的 Linux CUDA 12.8.0 `EULA.txt` 与 Windows CUDA 12.9.1 构建工具包 `LICENSE` 内容哈希相同；文本写明更新于 2024 年 1 月 12 日，而 NVIDIA 在线 CUDA 12.9.1 归档页面显示 2025 年 1 月 7 日。本清单如实记录差异并保留交付原件，不判断法律适用性，也不声明在线文本与交付原件相同。NVIDIA 驱动由用户另行安装，不包含在包中。
+
+The native bindings use **pybind11 2.10.4**. Its original BSD notice is retained in [pybind11-2.10.4-LICENSE.txt](licenses/pybind11-2.10.4-LICENSE.txt) and matches the installed distribution and [upstream release](https://github.com/pybind/pybind11/blob/v2.10.4/LICENSE). The retained Hemi utility headers identify `HEMI_VERSION=200000` and refer to the Hemi project's BSD license; [Hemi-v2.0-beta-LICENSE.txt](licenses/Hemi-v2.0-beta-LICENSE.txt) preserves the original from the [Hemi release](https://github.com/harrism/hemi/blob/v2.0-beta/LICENSE). The local headers are upstream-derived and are not asserted to be byte-identical to that tag.
+
+原生绑定使用 **pybind11 2.10.4**；上述 BSD 原文与已安装发行包及上游版本原文核对。保留的 Hemi 工具头文件标明 `HEMI_VERSION=200000` 并引用 Hemi 项目的 BSD 许可；上述 Hemi 文件原样保留该项目 v2.0-beta 版本原文。本地头文件源自上游，不声明与该标签逐字节相同。
+
+The CUDA sources include Thrust. The checked Linux CUDA 12.8.0 toolkit reports **Thrust/CUB 2.7.0** and the Windows CUDA 12.9.1 build toolkit reports **2.8.2**. The associated CUDA C++ Core Libraries (CCCL) distribution includes CUB and libcu++/libcudacxx. The original [aggregate CCCL notice](licenses/CCCL-LICENSE.txt), [Thrust notice](licenses/CCCL-Thrust-LICENSE.txt), [CUB notice](licenses/CCCL-CUB-LICENSE.txt) and [libcu++ notice](licenses/CCCL-libcupp-LICENSE.txt) are each byte-identical between the checked [v2.7.0](https://github.com/NVIDIA/cccl/tree/v2.7.0) and [v2.8.2](https://github.com/NVIDIA/cccl/tree/v2.8.2) sources, so one unchanged copy of each is retained. These texts retain the original Apache terms and exceptions, included Boost notices, CUB BSD text, and LLVM exceptions. This inventory does not assert that every CCCL component emits code in every translation unit. No direct Eigen or Boost dependency was found in the active native build configuration or source include census; this does not remove the Boost notices included in Thrust's original license.
+
+CUDA 源码包含 Thrust。现场核查的 Linux CUDA 12.8.0 工具包标明 **Thrust/CUB 2.7.0**，Windows CUDA 12.9.1 构建工具包标明 **2.8.2**；相应 CUDA C++ Core Libraries（CCCL）发行版包含 CUB 和 libcu++/libcudacxx。上述 CCCL 汇总、Thrust、CUB 和 libcu++ 四份原文分别在已核查的 v2.7.0 与 v2.8.2 来源中逐字节相同，因此每份保留一个未修改副本，完整保留 Apache 条款及例外、所含 Boost 声明、CUB BSD 原文与 LLVM 例外。本清单不声明每个编译单元都会由所有 CCCL 组件生成机器码。实际原生构建配置与源码 include 清单未发现直接 Eigen 或 Boost 依赖；这不替代或删去 Thrust 原许可中包含的 Boost 声明。
+
+CPython and the operating-system C, math, threading and loader libraries are separately installed dependencies. The wheels do not redistribute a Python interpreter or those operating-system libraries. The source/build inventory covers the actual configured native dependencies, retained third-party headers and checked runtime payloads; it does not treat every package present in a build environment as bundled by this project.
+
+CPython 以及操作系统的 C、数学、线程和加载器库属于另行安装的依赖；wheel 不再分发 Python 解释器或这些操作系统库。源码与构建清单覆盖实际配置的原生依赖、保留的第三方头文件及已核查运行库载荷，不把构建环境中存在的每个软件包都视为本项目捆绑内容。
 
 File versions, original-document hashes and vendor source URLs are recorded in [runtime-notice-provenance.json](licenses/runtime-notice-provenance.json). This is a runtime/document inventory, not a legal compatibility opinion or a replacement for numerical and installation acceptance.
 
