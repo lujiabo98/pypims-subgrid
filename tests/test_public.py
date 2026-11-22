@@ -11,9 +11,10 @@ import types
 import unittest
 from unittest import mock
 import numpy as np
+import pandas as pd
 from pypims import flood
 from pypims.carlisle import digest, mass_budget, run_case
-from pypims.postprocess import initial_depth,metric
+from pypims.postprocess import initial_depth,metric,_observation_window
 from pypims.cli import main as cli_main
 
 
@@ -77,6 +78,18 @@ class PublicContracts(unittest.TestCase):
         result=metric(ref,pred,np.array([True,True,True]))
         self.assertEqual(result['cells'],2);self.assertEqual(result['bias_sg_minus_hf_m'],-.5)
         self.assertEqual(result['csi'],.5)
+
+    def test_observation_physical_endpoints_do_not_depend_on_pandas_scaling(self):
+        data=pd.DataFrame(dict(dateTime=[
+            '2005-01-07T00:14:59.999999999','2005-01-07T00:15:00',
+            '2005-01-09T20:15:00','2005-01-09T20:15:00.000000001',
+            'NaT','2005-01-07T01:00:00','2005-01-07T02:00:00'],
+            value=[2.,3.,4.,5.,6.,7.,np.nan],quality=['Good']*5+['Bad','Good']))
+        seconds,levels=_observation_window(data,'2005-01-07 00:00:00',6.934)
+        np.testing.assert_array_equal(seconds,np.array([900.,245700.]))
+        np.testing.assert_allclose(levels,np.array([9.934,10.934]),rtol=0,atol=2e-15)
+        legacy_endpoint=np.float64(245700000000000)*np.float64(1e-9)
+        self.assertGreater(legacy_endpoint,245700.)
 
     def test_ledger_mass_and_negative_failures(self):
         with tempfile.TemporaryDirectory() as tmp:

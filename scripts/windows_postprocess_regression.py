@@ -169,10 +169,22 @@ def worker(plan):
             ('maximum_metrics.json',['dx'],['rmse_all_m','rmse_union_m','rmse_hf_wet_m','bias_sg_minus_hf_m','csi','cells'],['cells']),
             ('dynamic_metrics.csv',['dx','time_s'],['rmse_all_m','rmse_union_m','rmse_hf_wet_m','bias_sg_minus_hf_m','csi','cells','hf_volume_common_m3','sg_reconstructed_volume_common_m3'],['cells']),
             ('point_hydrographs.csv',['dx','point','time_s'],['depth_m'],[]),
-            ('point_peaks.csv',['dx','point'],['peak_depth_m','peak_time_s'],['peak_time_s']),
-            ('observation_metrics.json',['station','dx'],['n','rmse_stage_m','bias_sim_minus_obs_m','peak_sim_m','peak_obs_m','datum_offset_m'],['n']),
-            ('observation_hydrographs.csv',['station','dx','time_s'],['observed_absolute_level_m','simulated_level_m'],[])]
+            ('point_peaks.csv',['dx','point'],['peak_depth_m','peak_time_s'],['peak_time_s'])]
         for name,keys,fields,exact in contract:compare_tables(baseline/name,second/name,keys,fields,exact)
+        # The historical pandas conversion excluded a legal endpoint. Preserve the old table,
+        # prove common records unchanged, then add the independently derived endpoint only.
+        # 历史 pandas 转换漏掉合法终点：保留旧表，先证明共同记录未变，再仅补入独立推导的终点。
+        from observation_endpoint_reference import build_reference
+        correction=build_reference(plan,second,out/'observation-reference')
+        save(out/'legacy_endpoint_correction.json',correction)
+        report['legacy_endpoint_correction']=dict(path='legacy_endpoint_correction.json',
+            sha256=digest(out/'legacy_endpoint_correction.json'))
+        files=correction['files'];keys=['station','dx','physical_time_ns']
+        fields=['observed_absolute_level_m','simulated_level_m']
+        compare_tables(files['common-reference.csv']['path'],files['common-candidate.csv']['path'],keys,fields)
+        compare_tables(files['corrected-full-reference.csv']['path'],files['full-candidate.csv']['path'],keys,fields)
+        compare_tables(files['corrected-observation-metrics.json']['path'],second/'observation_metrics.json',
+            ['station','dx'],['n','rmse_stage_m','bias_sim_minus_obs_m','peak_sim_m','peak_obs_m','datum_offset_m'],['n'])
         summary_fields=['rmse_all_m','rmse_union_m','bias_sg_minus_hf_m','csi','mean_dynamic_rmse_union_m','mean_dynamic_csi']
         compare_tables(baseline/'summary.csv',second/'summary.csv',['dx'],summary_fields)
         with np.load(str(baseline/'maxima.npz')) as a,np.load(str(second/'maxima.npz')) as b:

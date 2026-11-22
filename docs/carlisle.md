@@ -45,6 +45,10 @@ Evaluation uses the frozen top 600×920 fine pixels. Fine reconstruction is max(
 
 A separate manifest contains hashed `stations` (CSV name/X/Y), `series` (mapping each station name to a hashed EA-qualified CSV), `time_zero` and `datum_offsets_m`. Frozen time zero is 2005-01-07 00:00:00. Offsets are Sheepmount 6.934 m, Botcherby Bridge 12.612 m and Denton Holme 13.326 m. Some offsets derive from historical plots, not a certified gauge-datum survey. Observation conclusions remain conditional on those offsets. Without this manifest, observation metrics are explicitly skipped.
 
+Observation selection uses the inclusive physical interval 900–245700 s, evaluated as integer elapsed nanoseconds before conversion to seconds for interpolation. The source endpoint `2005-01-09T20:15:00` is valid. The legacy Pandas 1.3.5/NumPy 1.21.6 conversion represented it as `245700.00000000003` and a floating upper-bound test omitted it; Pandas 1.5.3/NumPy 1.24.4 represented it as `245700.0`. This changes the three stations' selected sample counts from 272 to 273, with unchanged integer source times. At common source times, observed values are unchanged and the maximum interpolated simulation-value difference is 1.7763568394002505e-15 m. See the [time-conversion diagnosis](../validation/observation-time-conversion.json) and [validation interpretation](validation.md).
+
+Keep the historical observation tables as legacy results. Report the complete-window observed-stage metrics with all valid samples and a separate common-physical-time regression; do not discard the lawful endpoint to match the old table. Real-data regression after the production integer-mask fix is pending. The correction changes observation selection, not physical inputs, datum offsets, solver states or the HF flood-score convention.
+
 Use the [operations commands](operations.md) for CPU, single GPU, N GPU and paired-language postprocessing. Historical dissertation HF−SG bias has the opposite sign to the formal SG−HF convention.
 
 ## Additional baseline results

@@ -134,6 +134,19 @@ def evaluate(runs_index,reference_manifest,output,observations_manifest=None,lan
     return protocol
 
 
+def _observation_window(obs,time_zero,offset):
+    """Select the inclusive physical window before converting time to float seconds.
+    先按整数纳秒筛选包含两端的物理时间窗，再转成浮点秒。
+    """
+    delta=(pd.to_datetime(obs.dateTime)-pd.Timestamp(time_zero)).to_numpy(dtype='timedelta64[ns]')
+    ns=delta.astype(np.int64)
+    value=obs.value.to_numpy(dtype=float)+offset
+    # Older pandas may multiply by 1e-9 and round the valid endpoint above 245700.
+    # 旧 pandas 的 1e-9 缩放可能把合法终点舍入到 245700 以上，不能用它筛选样本。
+    keep=(ns>=900_000_000_000)&(ns<=245_700_000_000_000)&np.isfinite(value)&(obs.quality.values=='Good')
+    return ns[keep].astype(np.float64)/1_000_000_000.,value[keep]
+
+
 def _observations(manifest,cases,frames,dem,out):
     """Observed stage uses explicit legacy datum assumptions, never HF labels.
     观测水位显式记录历史高程假设，与 HF 比较分别报告。
@@ -145,8 +158,7 @@ def _observations(manifest,cases,frames,dem,out):
     records=[];metrics=[]
     for _,station in stations.iterrows():
         name=station['name'];obs=pd.read_csv(file(ref['series'][name]))
-        sec=(pd.to_datetime(obs.dateTime)-pd.Timestamp(ref['time_zero'])).dt.total_seconds().values;val=obs.value.values+offsets[name]
-        keep=(sec>=900)&(sec<=245700)&np.isfinite(val)&(obs.quality.values=='Good');sec,val=sec[keep],val[keep]
+        sec,val=_observation_window(obs,ref['time_zero'],offsets[name])
         if not len(sec):
             raise ValueError('No qualified observations for '+name)
         for dx in (5,25,50,100,200):

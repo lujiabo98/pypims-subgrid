@@ -1,0 +1,128 @@
+{
+  "schema": "pypims-observation-time-conversion-v1",
+  "scope": {
+    "en": "Minimal time-classification counterexample and retained evidence hashes; no raw observation levels or private paths are distributed.",
+    "zh-CN": "仅公开时轴分类最小反例及保留证据哈希，不分发原始观测水位或私有路径。"
+  },
+  "diagnostic_status": "endpoint_conversion_difference_confirmed",
+  "production_fix_real_data_regression_status": "pending",
+  "physical_time_contract": {
+    "time_zero": "2005-01-07T00:00:00",
+    "valid_observation_interval_s_inclusive": [
+      900,
+      245700
+    ],
+    "valid_observation_interval_ns_inclusive": [
+      900000000000,
+      245700000000000
+    ],
+    "quality_required": "Good",
+    "source_timestamp_interpretation": "unchanged",
+    "end_source_timestamp": "2005-01-09T20:15:00",
+    "end_elapsed_ns": 245700000000000,
+    "endpoint_is_physically_included": true
+  },
+  "minimal_conversion_example": {
+    "integer_ns_identical_between_environments": true,
+    "legacy_total_seconds_repr": "245700.00000000003",
+    "candidate_total_seconds_repr": "245700.0",
+    "integer_ns_divided_by_1e9_repr": "245700.0",
+    "integer_ns_multiplied_by_1e_minus9_repr": "245700.00000000003",
+    "legacy_result_minus_exact_seconds": 2.9103830456733704e-11,
+    "legacy_result_is_next_representable_float_above_exact": true,
+    "legacy_float_filter_includes_endpoint": false,
+    "integer_filter_includes_endpoint": true,
+    "meaning": {
+      "en": "The exact nanosecond duration is unchanged. The older total_seconds result matches reciprocal multiplication and exceeds the inclusive upper bound by one representable step. This does not by itself assert an internal implementation for every Pandas version.",
+      "zh-CN": "整数纳秒时长完全相同。旧 total_seconds 结果与乘倒数的结果一致，比包含式上限高一个可表示步长；此证据不推断所有 Pandas 版本的内部实现。"
+    }
+  },
+  "observed_environments": {
+    "legacy": {
+      "python": "3.7.12",
+      "pandas": "1.3.5",
+      "numpy": "1.21.6",
+      "endpoint_selected": false
+    },
+    "candidate": {
+      "python": "3.11.18",
+      "pandas": "1.5.3",
+      "numpy": "1.24.4",
+      "endpoint_selected": true
+    }
+  },
+  "recorded_station_comparisons": [
+    {
+      "station": "Botcherby Bridge",
+      "legacy_observation_count": 272,
+      "full_physical_window_observation_count": 273,
+      "legacy_only_physical_times": [],
+      "new_only_physical_times_s": [
+        245700
+      ],
+      "max_common_time_observation_difference_m": 0.0,
+      "max_common_time_interpolated_simulation_difference_m": 0.0
+    },
+    {
+      "station": "Denton Holme",
+      "legacy_observation_count": 272,
+      "full_physical_window_observation_count": 273,
+      "legacy_only_physical_times": [],
+      "new_only_physical_times_s": [
+        245700
+      ],
+      "max_common_time_observation_difference_m": 0.0,
+      "max_common_time_interpolated_simulation_difference_m": 0.0
+    },
+    {
+      "station": "Sheepmount",
+      "legacy_observation_count": 272,
+      "full_physical_window_observation_count": 273,
+      "legacy_only_physical_times": [],
+      "new_only_physical_times_s": [
+        245700
+      ],
+      "max_common_time_observation_difference_m": 0.0,
+      "max_common_time_interpolated_simulation_difference_m": 1.7763568394002505e-15
+    }
+  ],
+  "maximum_recorded_common_time_interpolated_simulation_difference_m": 1.7763568394002505e-15,
+  "production_time_selection_rule": {
+    "en": "Compare integer elapsed nanoseconds against the inclusive integer bounds first, together with the existing finite-value and Good-quality selection; only then convert selected times to seconds by division for interpolation and reporting. Do not choose the observation set using rounded floating seconds.",
+    "zh-CN": "先用整数纳秒时长与包含式整数上下界比较，并保留既有有限值及 Good 质量筛选；确定样本后才用除法转为秒，用于插值和报告。不要用舍入后的浮点秒决定观测样本集合。"
+  },
+  "reporting_rule": {
+    "legacy_summary": "retained as legacy with its original sample set",
+    "new_full_window_summary": "report all valid inclusive-window observations, with 273 samples per station in this diagnostic",
+    "common_physical_time_regression": "report separately from the full-window observed-stage metrics",
+    "en": "Do not delete the valid endpoint to match legacy counts. The corrected full-window observed-stage metrics may differ because their sample set is corrected; their real-data regression after the production fix is still pending.",
+    "zh-CN": "不得为匹配历史样本数删除合法终点。完整时窗观测水位指标可能随样本集合纠正而变化；生产修复后的真实数据回归仍待执行。"
+  },
+  "unchanged_scope": {
+    "en": "Physical forcing, source timestamps, elevation offsets, solver states and the HF flood-score definition are unchanged. This is observation time selection, not a model-physics adjustment or an HF-score improvement. The recorded interpolated comparison above is not a claim of bitwise identical derived observation tables.",
+    "zh-CN": "物理驱动、源时间戳、高程偏移、求解状态及 HF 洪水评分定义均不变。这是观测时轴筛选修正，不是模型物理调整，也不是 HF 评分改进。上述插值比较不代表派生观测表逐位相同。"
+  },
+  "private_evidence_snapshots": [
+    {
+      "label": "obs_physical_time_difference.jsonl",
+      "bytes": 2453,
+      "sha256": "5f02bcd7ead048345a5508cc6885ced2536e1aafe759c9b5aeebdaf21f4e892e",
+      "hash_basis": "original retained bytes; no normalization",
+      "availability": "retained privately; hash only"
+    },
+    {
+      "label": "obs_pandas_time_audit.jsonl",
+      "bytes": 501,
+      "sha256": "6cd223fbb4246d637ec76a47bce88ad5889a1dc90c82a04f38e6249741a20276",
+      "hash_basis": "original retained bytes; no normalization",
+      "availability": "retained privately; hash only"
+    },
+    {
+      "label": "obs_pandas_time_candidate.jsonl",
+      "bytes": 500,
+      "sha256": "fc94898f517d78ce0fe25c72e95366d733b12aed475f428cb019d80ce19b1f44",
+      "hash_basis": "original retained bytes; no normalization",
+      "availability": "retained privately; hash only"
+    }
+  ]
+}
