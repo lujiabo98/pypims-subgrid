@@ -13,6 +13,7 @@ from unittest import mock
 import numpy as np
 import pandas as pd
 from pypims import flood
+from pypims import postprocess
 from pypims.carlisle import digest, mass_budget, run_case
 from pypims.postprocess import initial_depth,metric,_observation_window
 from pypims.cli import main as cli_main
@@ -78,6 +79,68 @@ class PublicContracts(unittest.TestCase):
         result=metric(ref,pred,np.array([True,True,True]))
         self.assertEqual(result['cells'],2);self.assertEqual(result['bias_sg_minus_hf_m'],-.5)
         self.assertEqual(result['csi'],.5)
+
+    @staticmethod
+    def _complete_run_rows(residual=0.):
+        """Only index metadata; no solver or raster files. / 仅构造索引元数据，不调用求解器或读取栅格。"""
+        return [dict(dx=dx,case='/not-read',exit_code=0,time_s=245700,
+                     relative_mass_residual=residual,mass_residual_m3=0.,
+                     boundary_in_m3=1.,rain_m3=0.,clipping_m3=0.)
+                for dx in (25,50,100,200)]
+
+    def test_postprocess_rejects_nonfinite_mass_residual(self):
+        for residual in (float('nan'),float('inf'),-float('inf')):
+            with self.subTest(residual=residual):
+                with mock.patch.object(Path,'read_text',return_value=json.dumps(self._complete_run_rows(residual))):
+                    with mock.patch.object(postprocess,'_reference') as reference:
+                        with self.assertRaisesRegex(ValueError,'mass gate'):
+                            postprocess.evaluate('/index.json','/reference.json','/not-created')
+                        reference.assert_not_called()
+
+    def test_postprocess_rejects_negative_mass_residual(self):
+        with mock.patch.object(Path,'read_text',return_value=json.dumps(self._complete_run_rows(-1.))):
+            with mock.patch.object(postprocess,'_reference') as reference:
+                with self.assertRaisesRegex(ValueError,'mass gate'):
+                    postprocess.evaluate('/index.json','/reference.json','/not-created')
+                reference.assert_not_called()
+
+    def test_postprocess_accepts_mass_gate_boundaries(self):
+        class ReachedReference(Exception):
+            pass
+        for residual in (0.,1e-4):
+            with self.subTest(residual=residual):
+                with mock.patch.object(Path,'read_text',return_value=json.dumps(self._complete_run_rows(residual))):
+                    with mock.patch.object(postprocess,'_reference',side_effect=ReachedReference):
+                        with self.assertRaises(ReachedReference):
+                            postprocess.evaluate('/index.json','/reference.json','/not-created')
+
+    def test_postprocess_rejects_shifted_or_duplicate_hf_times(self):
+        times=list(range(0,245701,900))
+        for bad_times in ([t+.5 for t in times],times+[245700],times[:-1]+[244800]):
+            with self.subTest(last_times=bad_times[-2:],count=len(bad_times)):
+                ref=dict(hf_frames=[dict(time_s=t) for t in bad_times])
+                file=mock.Mock(side_effect=AssertionError('Invalid frame must not be read'))
+                with mock.patch.object(Path,'read_text',return_value=json.dumps(self._complete_run_rows())):
+                    with mock.patch.object(postprocess,'_reference',return_value=(ref,file)):
+                        with self.assertRaisesRegex(ValueError,'frozen 274 frames'):
+                            postprocess.evaluate('/index.json','/reference.json','/not-created')
+                        file.assert_not_called()
+
+    def test_postprocess_accepts_exact_hf_times_including_both_endpoints(self):
+        class ReachedRaster(Exception):
+            pass
+        for floating in (False,True):
+            times=list(range(0,245701,900))
+            if floating:
+                times=[float(t) for t in times]
+            ref=dict(hf_frames=[dict(time_s=t,path='/not-read') for t in reversed(times)],
+                     dem=dict(path='/not-read-dem'))
+            with self.subTest(floating=floating):
+                with mock.patch.object(Path,'read_text',return_value=json.dumps(self._complete_run_rows())):
+                    with mock.patch.object(postprocess,'_reference',return_value=(ref,lambda row:Path(row['path']))):
+                        with mock.patch.object(postprocess,'raster',side_effect=ReachedRaster):
+                            with self.assertRaises(ReachedRaster):
+                                postprocess.evaluate('/index.json','/reference.json','/not-created')
 
     def test_observation_physical_endpoints_do_not_depend_on_pandas_scaling(self):
         data=pd.DataFrame(dict(dateTime=[

@@ -75,13 +75,18 @@ def evaluate(runs_index,reference_manifest,output,observations_manifest=None,lan
             raise ValueError('Incomplete run')
         residual=row.get('relative_mass_residual',abs(row['mass_residual_m3'])/max(row['boundary_in_m3']+row['rain_m3'],1.))
         clipping=row.get('clipping_m3',row.get('actual_sources',{}).get('clipping_m3',0))
-        if residual>1e-4 or clipping!=0:
+        if not np.isfinite(residual) or residual<0 or residual>1e-4 or clipping!=0:
             raise ValueError('Run mass gate failed')
     ref,file=_reference(reference_manifest)
-    frames={int(r['time_s']):file(r) for r in ref['hf_frames']}
     times=list(range(0,245701,900))
-    if sorted(frames)!=times:
+    frame_rows=ref['hf_frames'];frame_times=[r['time_s'] for r in frame_rows]
+    # Validate original timestamps before integer conversion or duplicate-key collapse.
+    # 在整数转换或字典覆盖重复键之前，校验原始时间戳。
+    if (len(frame_rows)!=len(times) or
+            any(isinstance(t,bool) or not isinstance(t,(int,float)) or not np.isfinite(t)
+                for t in frame_times) or sorted(frame_times)!=times):
         raise ValueError('HF reference must have the frozen 274 frames')
+    frames={int(r['time_s']):file(r) for r in frame_rows}
     dem,header=raster(file(ref['dem']));z=dem[:600,:920];mask=np.isfinite(z)
     if z.shape!=(600,920) or header['cellsize']!=5:
         raise ValueError('Expected original 5 m DEM and frozen common domain')
