@@ -22,8 +22,8 @@ jobs:
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.artifact_run_id }}
+          name: accepted-distribution
           path: accepted
-          merge-multiple: true
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -31,9 +31,14 @@ jobs:
       - run: python scripts/stage_release.py --manifest packaging/acceptance.json --artifacts accepted --output registry --component conda
       - run: python -m pip install anaconda-client==1.16.0
       - name: Upload exact accepted packages
+        if: inputs.label == 'test'
         env:
           ANACONDA_API_TOKEN: ${{ secrets.ANACONDA_API_TOKEN }}
-          RELEASE_LABEL: ${{ inputs.label }}
         run: |
           test -n "$ANACONDA_API_TOKEN"
-          find registry -type f \( -name '*.conda' -o -name '*.tar.bz2' \) -print0 | xargs -0 -r anaconda -t "$ANACONDA_API_TOKEN" upload --user lujiabo98 --label "$RELEASE_LABEL"
+          find registry -type f \( -name '*.conda' -o -name '*.tar.bz2' \) -print0 | xargs -0 -r anaconda -t "$ANACONDA_API_TOKEN" upload --user lujiabo98 --label test
+      - name: Add main to the eight verified test files
+        if: inputs.label == 'main'
+        env:
+          ANACONDA_API_TOKEN: ${{ secrets.ANACONDA_API_TOKEN }}
+        run: python scripts/promote_conda.py --manifest packaging/acceptance.json

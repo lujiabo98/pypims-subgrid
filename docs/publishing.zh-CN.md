@@ -17,4 +17,4 @@ GitHub owner 为 `lujiabo98`。TestPyPI Pending Publisher 当前指向 `pypims-s
 
 Conda 使用 `lujiabo98`，先发布 test label，之后发布 main label。`publish-conda.yml` 从受保护的 `anaconda` 环境获取 `ANACONDA_API_TOKEN`。通过 GitHub secret 设置限定权限的发布凭据，不写入被跟踪文件。Conda 构建重新生成可重定位的命令入口，测试原生后端发现与已安装命令。 当前私有暂存仓库为 [lujiabo98/pypims-subgrid-public-staging](https://github.com/lujiabo98/pypims-subgrid-public-staging)。在 Anaconda.org 的 Settings → Access 创建有名称、API 读写权限和有效期的 token，再直接保存到 GitHub Settings → Environments → anaconda → Environment secrets，名称为 `ANACONDA_API_TOKEN`，不把值发送到对话。这些权限覆盖账号 API 操作；Anaconda.org 不会强制将 token 限于这两个包名。工作流另外限制账号、验收产物哈希及上传目标。见[令牌设置说明](https://continuumio-docs.readthedocs-hosted.com/anacondaorg/user-guide/work-with-accounts/)和[包级权限限制](https://conda-forge.org/docs/maintainer/infrastructure/)。
 
-验收后，在全新环境实际测试注册表安装，将原研究仓库更名为私有归档，把干净仓库切换到最终公开名称，再绑定正式 Publisher 并发布已验收产物。失败对照和原始站点证据保留在私有归档。只有归档哈希及一次恢复评价通过，才开始清理。目录规模盘点不能作为实际释放空间的证据。
+通过验收后，在新环境从实际注册表下载安装验证。随后将原研究仓库改名为私有归档，将干净仓库切换到正式公开名称，并绑定正式发布者。对 conda 测试频道的每个已验收文件核对 SHA-256 后，给同一个文件添加 main 标签。保留 test 标签供复现。失败对照及现场原始证据保留在私有归档。归档哈希与恢复评价通过后再开始清理。

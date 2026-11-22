@@ -42,8 +42,8 @@ jobs:
           path: accepted/
           include-hidden-files: true
           if-no-files-found: error
-      # Existing publishers merge every artifact in a run, so upload packages only.
-      # 原发布流程合并同一次运行的全部附件，因此本次只上传产物，把证据写入摘要。
+      # Keep the publication artifact limited to packages.
+      # 发布附件只包含软件包。
       - name: Record collection evidence outside publication inputs
         run: |
           python - <<'PY'
