@@ -4,7 +4,7 @@ recursive-include scripts *.py *.slurm
 recursive-include validation *.py *.cc *.json
 recursive-include tests *.py
 include packaging/publish.json
-recursive-include licenses *.txt
+recursive-include licenses *.txt *.docx *.json
 recursive-include pypims *.py *.cc *.cu *.h *.cuh *.cmake CMakeLists.txt *.npy *.gz *.png *.asc *.csv
 recursive-include pypims_subgrid_cuda *.py
 recursive-include examples *.py *.json

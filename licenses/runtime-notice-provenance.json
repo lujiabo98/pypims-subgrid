@@ -1,0 +1,129 @@
+{
+  "schema": "pypims-native-runtime-notices-v1",
+  "scope": {
+    "en": "Inventory of bundled runtime files, link configuration and preserved original documents. This record is not a legal opinion or numerical acceptance.",
+    "zh-CN": "记录捆绑运行文件、链接配置及保留原件，不构成法律意见或数值验收。"
+  },
+  "observed_inventory": "eight Windows/Linux cp310/cp311 candidate wheels, refreshed-c10",
+  "runtime_payloads": [
+    {
+      "platform": "linux-x86_64",
+      "distributions": [
+        "pypims-subgrid",
+        "pypims-subgrid-cuda12"
+      ],
+      "component": "libgomp",
+      "file": "libgomp-34324e08.so.1.0.0",
+      "bytes": 1697049,
+      "sha256": "2e8edc22eb4099fe88737f09202985e325a2d5aa17621081f65932dd130a6cd5",
+      "notice": "licenses/GCC-runtime-exception-3.1.txt",
+      "source_environment_package": "libgomp-16.2.0-he0feb66_7",
+      "elf_compiler_comments": [
+        "GCC: (conda-forge gcc 16.2.0-7) 16.2.0",
+        "GCC: (GNU) 4.8.5 20150623 (Red Hat 4.8.5-39)"
+      ],
+      "module_compiler": "GNU 10.5.0, distinct from the bundled OpenMP runtime",
+      "source_runtime_bytes": 1674616,
+      "source_runtime_sha256": "34324e0835be6e103844d7c416bec42834cf803d3ba8d9519df15ced19914dfe",
+      "source_package_url": "https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_7.conda",
+      "source_package_license_metadata": "GPL-3.0-only WITH GCC-exception-3.1",
+      "packaging_transformation": "auditwheel-repaired copy; the bundled runtime content hash differs from the original source-library hash"
+    },
+    {
+      "platform": "windows-x86_64",
+      "distributions": [
+        "pypims-subgrid",
+        "pypims-subgrid-cuda12"
+      ],
+      "component": "msvcp140.dll",
+      "file_version": "14.51.36247.0",
+      "bytes": 643512,
+      "sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
+      "source_package": "vc14_runtime-14.51.36247-hb06f545_44",
+      "notice": "licenses/Microsoft-VC14-runtime-LICENSE.docx"
+    },
+    {
+      "platform": "windows-x86_64",
+      "distributions": [
+        "pypims-subgrid",
+        "pypims-subgrid-cuda12"
+      ],
+      "component": "vcomp140.dll",
+      "file_version": "14.51.36247.0",
+      "bytes": 212920,
+      "sha256": "95d4ce4a6802d1e18b5e0e1722cc30ea72ca7e033f83828f05c0b7b993fe7cbf",
+      "source_package": "vcomp14-14.51.36247-h1c3f1cb_44",
+      "notice": "licenses/Microsoft-VC14-runtime-LICENSE.docx"
+    }
+  ],
+  "link_configuration": {
+    "gnu_cpp_runtime": "-static-libstdc++ -static-libgcc -Wl,--exclude-libs,ALL in the portable Linux candidates",
+    "cuda_runtime": "CMAKE_CUDA_RUNTIME_LIBRARY=Static; Windows link records contain cudart_static.lib and cudadevrt.lib",
+    "linux_elf_needed": "The CPU modules require libpthread/libgomp/libm/libc/loader; the CUDA modules additionally require librt/libdl. No separate libcudart/libstdc++/libgcc shared object is a DT_NEEDED dependency of these modules.",
+    "separate_cuda_runtime_dll_or_shared_object_in_wheels": false,
+    "nvidia_driver_bundled": false
+  },
+  "microsoft_original": {
+    "document_title": "Microsoft Visual C++ V14 Redistributable and Runtime",
+    "document_last_updated": "2025-10-01",
+    "vendor_license_page": "https://visualstudio.microsoft.com/license-terms/vs2026-ga-visualcpp-v14-redist-runtime/",
+    "vendor_document_url": "https://visualstudio.microsoft.com/wp-content/uploads/2025/10/Visual-C-V14-License-Redistributable_and_Runtime_ENU.docx",
+    "vendor_document_matches_preserved_docx_sha256": true,
+    "runtime_installer_url_recorded_by_the_exact_source_packages": "https://download.visualstudio.microsoft.com/download/pr/ebdab8e5-1d7b-4d9f-a11b-cbb1720c3b12/843068991DAAA1F73AD9F6239BCE4D0F6A07A51F18C37EA2A867E9BECA71295C/vc_redist.x64.exe",
+    "runtime_installer_sha256_recorded_by_the_exact_source_packages": "843068991daaa1f73ad9f6239bce4d0f6a07a51f18c37ea2a867e9beca71295c",
+    "reading_copy": "Paragraph text, tabs and explicit line breaks extracted from word/document.xml; automatic numbering and layout are not reconstructed. The DOCX remains the preserved original.",
+    "excluded_legacy_text": "The source packages also contain an older LICENSE.TXT that labels itself non-authoritative, and a LICENSE.RTF placeholder pointing to the DOCX. Those are not substituted for the actual V14 original."
+  },
+  "nvidia_original": {
+    "checked_toolkit_versions": [
+      "Linux CUDA 12.8.0",
+      "Windows CUDA 12.9.1 build toolkit"
+    ],
+    "delivered_notice_sha256_identical_between_checked_toolkits": true,
+    "delivered_notice_last_updated_text": "January 12, 2024",
+    "vendor_archive_urls": [
+      "https://docs.nvidia.com/cuda/archive/12.8.0/eula/index.html",
+      "https://docs.nvidia.com/cuda/archive/12.9.1/eula/index.html"
+    ],
+    "online_archive_12_9_1_last_updated_text_observed": "January 7, 2025",
+    "distinction": {
+      "en": "The delivered toolkit original is retained byte for byte. The recorded online archive date differs; no claim of byte equivalence or legal applicability between these documents is made.",
+      "zh-CN": "随工具包交付的原件逐字节保留。记录到的在线归档日期不同，不声明两者字节相同，也不判断法律适用性。"
+    }
+  },
+  "gcc_original": {
+    "version": "GCC Runtime Library Exception 3.1",
+    "gpl_text": "LICENSE.txt",
+    "vendor_release_sources": [
+      "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-10.5.0/COPYING.RUNTIME",
+      "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-16.2.0/COPYING.RUNTIME"
+    ],
+    "preserved_file_matches_both_vendor_release_bytes": true
+  },
+  "preserved_files": [
+    {
+      "path": "licenses/GCC-runtime-exception-3.1.txt",
+      "bytes": 3324,
+      "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74",
+      "role": "original GCC runtime exception"
+    },
+    {
+      "path": "licenses/Microsoft-VC14-runtime-LICENSE.docx",
+      "bytes": 39553,
+      "sha256": "08651651a7602fc7c0e2763de0fde1ff9f868df2780597cd1775ee9d6441c783",
+      "role": "original Microsoft license document"
+    },
+    {
+      "path": "licenses/Microsoft-VC14-runtime-LICENSE-reading-copy.txt",
+      "bytes": 12704,
+      "sha256": "5b83be19f3b5b00a76615abd36915d2369724403b96dead5ad45db1bcdc9d3e3",
+      "role": "derived non-authoritative reading copy"
+    },
+    {
+      "path": "licenses/NVIDIA-CUDA-EULA.txt",
+      "bytes": 63021,
+      "sha256": "e2c71babfd18a8e69542dd7e9ca018f9caa438094001a58e6bc4d8c999bf0d07",
+      "role": "original license delivered with the checked CUDA toolkits"
+    }
+  ]
+}

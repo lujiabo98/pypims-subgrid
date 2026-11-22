@@ -60,7 +60,7 @@ setup(
     description="Subgrid-scale flood modelling extension of pypims/HiPIMS",
     long_description=runpy.run_path(str(ROOT / "scripts/index_readme.py"))["render"]((ROOT / "README.md").read_text(encoding="utf-8")),
     long_description_content_type="text/markdown", license="GPLv3",
-    license_files=["LICENSE.txt", "authors.md", "THIRD_PARTY.md", "licenses/*.txt"],
+    license_files=["LICENSE.txt", "authors.md", "THIRD_PARTY.md", "licenses/*"],
     packages=find_packages(include=["pypims_subgrid_cuda", "pypims_subgrid_cuda.*"] if CUDA else ["pypims", "pypims.*"]),
     ext_modules=[Extension("pypims_subgrid_cuda._backend" if CUDA else "pypims._flood_cpu", sources=[])], cmdclass={"build": ComponentBuild, "build_ext": CMakeBuild},
     python_requires=">=3.7,<3.12",

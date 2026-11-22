@@ -43,7 +43,8 @@ def main():
     for n in list(data):
         if n.startswith(package+'/') and n.endswith('.py') and not (source/n).is_file():
             raise ValueError('Python removal needs an explicit migration: '+n)
-    for f in [source/'LICENSE.txt',source/'authors.md',source/'THIRD_PARTY.md',*sorted((source/'licenses').glob('*.txt'))]:
+    for f in [source/'LICENSE.txt',source/'authors.md',source/'THIRD_PARTY.md',
+              *sorted(p for p in (source/'licenses').iterdir() if p.is_file())]:
         candidates=[n for n in data if n.startswith(dist+'/') and n.endswith('/'+f.name)]
         if len(candidates)>1:raise ValueError('Duplicate license ownership: '+f.name)
         n=candidates[0] if candidates else dist+'/licenses/'+f.name
