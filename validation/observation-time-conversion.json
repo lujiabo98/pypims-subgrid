@@ -5,7 +5,7 @@
     "zh-CN": "仅公开时轴分类最小反例及保留证据哈希，不分发原始观测水位或私有路径。"
   },
   "diagnostic_status": "endpoint_conversion_difference_confirmed",
-  "production_fix_real_data_regression_status": "pending",
+  "production_fix_real_data_regression_status": "passed_windows_cp311_c10",
   "physical_time_contract": {
     "time_zero": "2005-01-07T00:00:00",
     "valid_observation_interval_s_inclusive": [
@@ -95,8 +95,8 @@
     "legacy_summary": "retained as legacy with its original sample set",
     "new_full_window_summary": "report all valid inclusive-window observations, with 273 samples per station in this diagnostic",
     "common_physical_time_regression": "report separately from the full-window observed-stage metrics",
-    "en": "Do not delete the valid endpoint to match legacy counts. The corrected full-window observed-stage metrics may differ because their sample set is corrected; their real-data regression after the production fix is still pending.",
-    "zh-CN": "不得为匹配历史样本数删除合法终点。完整时窗观测水位指标可能随样本集合纠正而变化；生产修复后的真实数据回归仍待执行。"
+    "en": "Do not delete the valid endpoint to match legacy counts. Report corrected complete-window observed-stage metrics and common-physical-time regression separately. Installed Windows cp311 C10 real-data regression passed; formal Linux validation remains pending.",
+    "zh-CN": "不得为匹配历史样本数删除合法终点。纠正后的完整时窗观测水位指标与共同物理时刻回归分别报告。Windows 已安装 cp311 C10 真实数据回归通过，Linux 正式验收仍待完成。"
   },
   "unchanged_scope": {
     "en": "Physical forcing, source timestamps, elevation offsets, solver states and the HF flood-score definition are unchanged. This is observation time selection, not a model-physics adjustment or an HF-score improvement. The recorded interpolated comparison above is not a claim of bitwise identical derived observation tables.",
@@ -123,6 +123,85 @@
       "sha256": "fc94898f517d78ce0fe25c72e95366d733b12aed475f428cb019d80ce19b1f44",
       "hash_basis": "original retained bytes; no normalization",
       "availability": "retained privately; hash only"
+    },
+    {
+      "label": "c10-postprocess-regression",
+      "bytes": 12919,
+      "sha256": "988d3673282ad823de767b2bedf7ec7767de0d60462c170a479c8bc8fb297f12",
+      "hash_basis": "original retained bytes; no normalization",
+      "availability": "retained privately; hash only"
+    },
+    {
+      "label": "c10-archive-recovery-metrics",
+      "bytes": 55213,
+      "sha256": "b13b470095d1a0379fb18b89b07ddb22d7f7c6b2ebf71ccf315eada7e79b2631",
+      "hash_basis": "original retained bytes; no normalization",
+      "availability": "retained privately; hash only"
+    },
+    {
+      "label": "c10-independent-legacy-endpoint-correction",
+      "bytes": 26483,
+      "sha256": "6dc4172d3fde57dc09a0b7ea5c6cbff909cc33ad879d67240c1089d3163cf8ea",
+      "hash_basis": "original retained bytes; no normalization",
+      "availability": "retained privately; hash only"
     }
-  ]
+  ],
+  "production_fix_real_data_regression": {
+    "status": "passed",
+    "platform": "Windows",
+    "installed_python_abi": "cp311",
+    "candidate": "C10",
+    "task_id": "sgs-dist-20261122T002016Z",
+    "finished_at_utc": "2026-11-22T00:22:13Z",
+    "postprocess_source_sha256": "40ecf2366e378934648fd017d01de2aacdab6ce37a56ac0bb24e8eed8b280d3e",
+    "postprocess_source_hash_basis": "exact source bytes; no normalization",
+    "cli_with_observations": "passed",
+    "cli_without_observations": "passed",
+    "hf_sg_maximum_depth_comparison_max_abs_difference": 0.0,
+    "hf_sg_dynamic_comparison_max_abs_difference": 0.0,
+    "all_18_point_depth_and_peak_comparison_max_abs_difference": 0.0,
+    "archive_semantic_restore": {
+      "status": "passed",
+      "scope": "SG200",
+      "files": 1579,
+      "frames": 274,
+      "max_state_component_difference": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "depth_rmse_m": 0.0,
+      "native_maximum_depth_difference_m": 0.0,
+      "momentum_tolerance_ratio": 0.0,
+      "actual_source_sink_relative_difference": 0.0,
+      "exact_station_times": true
+    },
+    "formal_linux_regression_status": "pending",
+    "scope_note": {
+      "en": "Installed Windows real-data postprocessing and SG200 archive semantic restoration; this result does not certify the remaining Linux, native-binary or publication gates.",
+      "zh-CN": "范围为 Windows 已安装真实数据后处理及 SG200 归档语义恢复，不代替其余 Linux、原生二进制或发布关卡。"
+    },
+    "execution_scope": "postprocessing_and_archive_recovery_no_solver_run",
+    "summary_mean_dynamic_csi_max_abs_difference": 1.1102230246251565e-16,
+    "independently_corrected_observation_rmse_max_abs_difference_m": 2.220446049250313e-16,
+    "independently_corrected_observation_bias_max_abs_difference_m": 2.220446049250313e-16,
+    "common_physical_time_rows": 4080,
+    "full_physical_window_rows": 4095,
+    "station_resolution_groups": 15,
+    "corrected_samples_per_station_resolution": 273,
+    "maximum_common_physical_time_interpolated_simulation_difference_m": 1.7763568394002505e-15,
+    "reference_table_comparison_contract": {
+      "absolute_tolerance": 1e-12,
+      "relative_tolerance": 1e-12,
+      "exact_fields": [
+        "time_s",
+        "peak_time_s",
+        "n",
+        "cells"
+      ],
+      "en": "These are saved-raster arithmetic and serialization checks, not relaxed native-state tolerances or a new solver trajectory test.",
+      "zh-CN": "这些仅为保存栅格的算术与序列化核对，不放宽原生状态容差，也不是新增求解轨迹试验。"
+    }
+  }
 }
