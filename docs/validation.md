@@ -30,6 +30,8 @@ Each unique native binary must pass the required synthetic/window/full-event con
 
 The publication gate rejects pending or missing evidence. Wheel repair, driver/runtime and glibc requirements are tested explicitly. Current artifacts are not declared published until TestPyPI/channel installation and the complete distribution matrix pass.
 
+Postprocessing also validates the original run and reference indices before reading rasters. A relative mass residual must be finite, nonnegative and within the unchanged complete-event limit. The HF reference must contain exactly 274 unique, unshifted timestamps from 0 to 245700 s at 900 s intervals. Fractional timestamp shifts and duplicate frames are rejected before integer conversion; they cannot be hidden by dictionary keys. These input checks leave metrics for valid frozen data unchanged.
+
 ## Initial-state maximum output correction
 
 Distribution controls found that the GPU running maximum used an uninitialized partial field copy and omitted the initial depth. In an independently draining basin starting at 1 m, CPU reported the correct 1 m maximum while GPU and N=1 GPU reported 0.9995 m. The correction copies the initial field into the maximum accumulator; it changes no conserved-state update, flux, friction or time step. The exact source patch is separately declared in `validation/numerical-baseline.json` and checked by reversal against the frozen source hash. The original failed control is retained, and the reversed-sign preliminary fixture is excluded from evidence. New-binary regression and full-event acceptance remain required. See [regression summary](../validation/output-maximum-regression.json).
