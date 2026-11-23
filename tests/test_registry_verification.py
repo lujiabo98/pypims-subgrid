@@ -131,4 +131,35 @@ class RegistryMetadata(unittest.TestCase):
         self.assertEqual(env['PIP_CONFIG_FILE'],module.os.devnull)
 
 
+    def test_console_resolves_exact_prefix_paths_without_path_fallback(self):
+        for platform,relative in [('win32','Scripts/pypims-subgrid.exe'),('linux','bin/pypims-subgrid')]:
+            with self.subTest(platform=platform),tempfile.TemporaryDirectory() as tmp:
+                prefix=Path(tmp);path=prefix/relative
+                with mock.patch.object(module.shutil,'which',side_effect=AssertionError('No PATH fallback')):
+                    with self.assertRaisesRegex(RuntimeError,'Missing or external'):module.console_command(prefix,platform)
+                    path.parent.mkdir();path.write_bytes(b'fixture wrapper');path.chmod(0o755)
+                    self.assertEqual(module.console_command(prefix,platform),path.resolve())
+        with self.assertRaisesRegex(RuntimeError,'Unsupported'):module.console_command(Path('.'),'darwin')
+
+    def test_linux_console_requires_executable_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prefix=Path(tmp);path=prefix/'bin/pypims-subgrid';path.parent.mkdir();path.write_bytes(b'fixture')
+            with mock.patch.object(module.os,'access',return_value=False):
+                with self.assertRaisesRegex(RuntimeError,'not executable'):module.console_command(prefix,'linux')
+
+    def test_smoke_uses_wrapper_with_unchanged_controls_and_receipts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output=Path(tmp);console=output/'prefix/Scripts/pypims-subgrid.exe';commands=[]
+            def run(command,directory,name,env=None):
+                commands.append((command,directory,name))
+                case=Path(command[-1]);case.mkdir()
+                (case/'smoke.json').write_text(json.dumps(dict(passed=True,ratio=int(command[-3]))),encoding='utf-8')
+            with mock.patch.object(module,'console_command',return_value=console):
+                with mock.patch.object(module,'run',side_effect=run):controls=module.smoke(output)
+            self.assertEqual(controls,[dict(ratio=r,receipt=dict(passed=True,ratio=r)) for r in (1,2)])
+            self.assertEqual(commands,[(
+                [console,'smoke','--backend','cpu','--threads','2','--ratio',str(r),'--case',output/('ordinary' if r==1 else 'subgrid')],
+                output,'cpu-smoke-'+str(r)) for r in (1,2)])
+
+
 if __name__=='__main__':unittest.main()

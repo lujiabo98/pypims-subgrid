@@ -146,11 +146,29 @@ def dependency_snapshot():
                    for d in importlib.metadata.distributions()],key=lambda r:r['name'].lower())
 
 
+def console_command(prefix=None, platform=None):
+    """Use the documented wrapper inside this prefix, never a PATH fallback.
+    只使用当前前缀中用户文档所述的命令包装脚本，不回退到 PATH。
+    """
+    prefix = Path(sys.prefix if prefix is None else prefix).resolve()
+    platform = sys.platform if platform is None else platform
+    if platform not in ('win32', 'linux'):
+        raise RuntimeError('Unsupported console-wrapper platform: ' + platform)
+    relative_path = 'Scripts/pypims-subgrid.exe' if platform == 'win32' else 'bin/pypims-subgrid'
+    path = prefix / relative_path
+    if not path.is_file() or path.is_symlink() or prefix not in path.resolve().parents:
+        raise RuntimeError('Missing or external console wrapper in fresh prefix: ' + str(path))
+    if platform == 'linux' and not os.access(path, os.X_OK):
+        raise RuntimeError('Console wrapper is not executable: ' + str(path))
+    return path
+
+
 def smoke(output):
-    controls=[]
+    controls = []
+    console = console_command()
     for ratio in (1,2):
         case=output/('ordinary' if ratio==1 else 'subgrid')
-        run([sys.executable,'-m','pypims.cli','smoke','--backend','cpu','--threads','2',
+        run([console,'smoke','--backend','cpu','--threads','2',
              '--ratio',str(ratio),'--case',case],output,'cpu-smoke-'+str(ratio))
         receipt=json.loads((case/'smoke.json').read_text(encoding='utf-8'))
         if receipt.get('passed') is not True:raise RuntimeError('CPU registry smoke failed')
