@@ -1,6 +1,7 @@
 * text=auto
 *.sh text eol=lf
 *.slurm text eol=lf
+packaging/acceptance.json text eol=lf
 *.png binary
 
 # Preserve inherited source bytes, including historical whitespace.
