@@ -19,10 +19,11 @@ import zipfile
 
 from collect_accepted import accepted_entries
 from conda_recipe import collect_license_files
+import testpypi_files
 
 
-TEST_INDEX='https://test.pypi.org/simple/'
-PYPI_INDEX='https://pypi.org/simple/'
+TEST_INDEX=testpypi_files.TEST_INDEX
+PYPI_INDEX=testpypi_files.PYPI_INDEX
 TEST_CHANNEL='https://conda.anaconda.org/lujiabo98/label/test'
 
 
@@ -182,9 +183,7 @@ def pip_route(output,wheel_rows):
     env=clean_pip_env();downloads=output/'downloads';downloads.mkdir()
     # Downloads use TestPyPI alone; only scientific dependencies use normal PyPI.
     # 项目包只从 TestPyPI 下载，科学依赖才使用正式 PyPI。
-    run([sys.executable,'-m','pip','download','--no-cache-dir','--no-deps','--only-binary=:all:',
-         '--index-url',TEST_INDEX,'--dest',downloads,'pypims-subgrid==0.1.0',
-         'pypims-subgrid-cuda12==0.1.0'],output,'testpypi-download',env)
+    artifacts=[testpypi_files.download(output,testpypi_files.PROJECTS[b],row) for b,row in wheel_rows.items()]
     wheels=verified_wheels(downloads,wheel_rows)
     requirements=scientific_requirements(wheels['cpu'])
     requirements_path=output/'scientific-requirements.txt'
@@ -201,9 +200,54 @@ def pip_route(output,wheel_rows):
     paired=verify_installed(wheels,wheel_rows,['cpu','cuda12'])
     run([sys.executable,'-m','pip','check'],output,'paired-pip-check',env)
     return dict(passed=True,route='pip',registry_index=TEST_INDEX,scientific_dependency_index=PYPI_INDEX,
-        scientific_requirements=requirements,downloaded_artifacts=[dict(file=p.name,sha256=sha(p)) for p in wheels.values()],
+        scientific_requirements=requirements,downloaded_artifacts=artifacts,
         cpu_only=cpu,cpu_controls=controls,paired=paired,dependency_distributions=dependency_snapshot(),
         hardware_validation=False,gpu_execution_performed=False,complete_events_verified=False)
+
+
+def sdist_route(output, source, wheels):
+    """Install directly from the exact downloaded tarball in a separate interpreter."""
+    if source['file'] != testpypi_files.SDIST_NAME:
+        raise ValueError('Unexpected CPU sdist filename')
+    if any(importlib.util.find_spec(name) is not None for name in ('pypims','pypims_subgrid_cuda')):
+        raise RuntimeError('The source route requires a fresh environment')
+    (output/'downloads').mkdir()
+    record=testpypi_files.download(output,testpypi_files.PROJECTS['cpu'],source)
+    archive=output/'downloads'/record['file']
+    env=clean_pip_env()
+    env.update(PYPIMS_DISTRIBUTION='cpu',CMAKE_ARGS='-DPYPIMS_ENABLE_OPENMP=ON')
+    for name in ('PYTHONPATH','PYTHONHOME','CMAKE_EXECUTABLE'):
+        env.pop(name,None)
+    requirements=scientific_requirements(wheels['cpu'])
+    pip=[sys.executable,'-m','pip']
+    run(pip+['install','--no-cache-dir','--only-binary=:all:','--index-url',PYPI_INDEX,
+             '--report',output/'source-dependencies.json','cmake==3.27.9','pybind11==2.10.4',
+             'setuptools','wheel',*requirements],output,'source-dependencies',env)
+    testpypi_files.pypi_dependency_report(json.loads((output/'source-dependencies.json').read_bytes()))
+    run(pip+['install','--no-cache-dir','--no-index','--no-deps','--no-build-isolation',
+             '--report',output/'source-install.json',archive],output,'source-install',env)
+    run(pip+['check'],output,'source-pip-check',env)
+    importlib.invalidate_caches()
+    from pypims import flood
+    dist=importlib.metadata.distribution('pypims-subgrid')
+    native=flood.backend_info('cpu')
+    library=Path(native['path']).resolve()
+    prefix=Path(sys.prefix).resolve()
+    if (dist.version!='0.1.0' or not native.get('available') or native.get('cuda') is not False
+            or native.get('openmp') is not True or not library.is_relative_to(prefix)
+            or native['sha256']!=sha(library) or importlib.util.find_spec('pypims_subgrid_cuda') is not None):
+        raise ValueError('Fresh source-built CPU import failed')
+    direct=json.loads(dist.read_text('direct_url.json'))
+    install=json.loads((output/'source-install.json').read_bytes())['install']
+    if (len(install)!=1 or install[0]['download_info']!=direct or direct['url']!=archive.as_uri()
+            or direct['archive_info']['hashes']['sha256']!=source['sha256']):
+        raise ValueError('Installed source provenance differs from the downloaded tarball')
+    shutil.copyfile(library,output/library.name)
+    controls=smoke(output)
+    return dict(passed=True,route='sdist',registry_index=TEST_INDEX,scientific_dependency_index=PYPI_INDEX,
+        downloaded_artifacts=[record],installed_from=direct,native=native,native_copy=library.name,
+        cpu_controls=controls,scientific_requirements=requirements,hardware_validation=False,
+        gpu_execution_performed=False,complete_events_verified=False)
 
 
 def expected_conda_url(row,platform):
@@ -285,7 +329,7 @@ def conda_route(output,wheels,wheel_rows,conda_rows,platform,component,allow_ove
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--mode',choices=['pip','conda'],required=True)
+    p.add_argument('--mode',choices=['pip','conda','sdist'],required=True)
     p.add_argument('--manifest',type=Path,required=True)
     p.add_argument('--platform',choices=['windows-x86_64','linux-x86_64'],required=True)
     p.add_argument('--python',choices=['3.10','3.11'],required=True)
@@ -306,6 +350,10 @@ def main():
         if a.mode=='pip':
             if a.component!='both' or a.allow_ci_virtual_overrides:raise ValueError('Pip route checks CPU then paired add-on without virtual overrides')
             result.update(pip_route(output,rows))
+        elif a.mode=='sdist':
+            if a.wheels is None or a.component!='cpu' or a.allow_ci_virtual_overrides:
+                raise ValueError('Source build requires the verified wheel pair and CPU component')
+            result.update(sdist_route(output,manifest['source_sdist'],verified_wheels(a.wheels,rows)))
         else:
             if a.wheels is None:raise ValueError('Conda verification requires the TestPyPI-verified wheel pair')
             wheels=verified_wheels(a.wheels,rows)

@@ -37,6 +37,36 @@ def manifest():
 
 
 class RegistryMetadata(unittest.TestCase):
+    def test_testpypi_simple_download_binds_normalized_project_url_and_bytes(self):
+        api=module.testpypi_files
+        class Response(io.BytesIO):
+            def __init__(self,data,url):super().__init__(data);self.url=url
+            def geturl(self):return self.url
+        project='pypims-subgrid-cuda12';body=b'actual fixture bytes'
+        row=dict(file='pypims_subgrid_cuda12-0.1.0-cp311-cp311-win_amd64.whl',bytes=len(body),
+                 sha256=hashlib.sha256(body).hexdigest())
+        base=api.TEST_INDEX+project+'/'
+        storage='https://test-files.pythonhosted.org/packages/aa/bb/'+'c'*60+'/'+row['file']
+        for failure in (None,'project','wrong-file','host','redirect','body','yanked'):
+            with self.subTest(failure=failure),tempfile.TemporaryDirectory() as tmp:
+                folder=Path(tmp);(folder/'downloads').mkdir()
+                item=dict(filename=row['file'],size=len(body),hashes={'sha256':row['sha256']},url=storage)
+                listing=dict(name='PyPIMS_Subgrid_CUDA12',files=[item])
+                if failure=='project':listing['name']='pypims-subgrid'
+                if failure=='wrong-file':item['url']=storage.replace(row['file'],'other.whl')
+                if failure=='host':item['url']=storage.replace('test-files.','files.')
+                if failure=='yanked':item['yanked']='withdrawn'
+                responses=[Response(json.dumps(listing).encode(),base),
+                           Response(b'changed' if failure=='body' else body,'https://other/' if failure=='redirect' else storage)]
+                with mock.patch.object(api,'urlopen',side_effect=responses):
+                    if failure:
+                        with self.assertRaises(ValueError):api.download(folder,project,row)
+                    else:
+                        result=api.download(folder,project,row)
+                        self.assertEqual(result['index_url'],base)
+                        self.assertEqual(result['url'],storage)
+                        self.assertEqual((folder/'downloads'/row['file']).read_bytes(),body)
+
     def test_pending_and_incomplete_acceptance_cannot_select_downloads(self):
         for change in (lambda m:m.update(passed=False),lambda m:m['artifacts'].pop(),
                        lambda m:m['artifacts'][0].update(depth_rmse_m=float('nan'))):

@@ -8,9 +8,11 @@ import math
 from pathlib import Path
 import re
 import tarfile
+from urllib.parse import urlsplit
 
 from collect_accepted import accepted_entries
 from verify_registry_artifacts import TEST_CHANNEL, TEST_INDEX, PYPI_INDEX, expected_conda_url, wheel_payload
+import testpypi_files
 
 
 PLATFORMS={'ubuntu-22.04':'linux-x86_64','windows-2022':'windows-x86_64'}
@@ -61,19 +63,24 @@ def run_metadata(data,identifier,repository):
 
 
 def download_evidence(stage,receipt,rows,kind,platform):
-    wanted={Path(row['file']).name:row for row in rows.values()}
+    wanted={Path(row['file']).name:(backend,row) for backend,row in rows.items()}
     items=receipt.get('downloaded_artifacts',[])
     require(len(items)==len(wanted) and {r.get('file') for r in items}==set(wanted),'Incomplete registry download evidence')
     folder=stage/'downloads'
     require(folder.is_dir() and {p.name for p in folder.iterdir()}==set(wanted),'Downloaded files differ from receipt matrix')
     for item in items:
-        row=wanted[item['file']];path=folder/item['file']
+        backend,row=wanted[item['file']];path=folder/item['file']
         require(path.is_file() and not path.is_symlink() and item.get('sha256')==row['sha256'] and sha(path)==row['sha256'],
                 'Registry artifact SHA differs: '+item['file'])
         if kind=='conda':
             require(item.get('url')==expected_conda_url(row,platform),'Conda download is outside the exact test label')
             evidence=item.get('licenses',{})
             require(evidence.get('installed_tree_and_info_licenses_same_bytes') is True,'Missing conda license evidence')
+        else:
+            project=testpypi_files.PROJECTS[backend]
+            listing=read(stage/(project+'.simple.json'))
+            require(item==testpypi_files.listing_record(listing,project,row) and path.stat().st_size==row['bytes'],
+                    'TestPyPI index, host, path or byte count differs')
     return {backend:folder/Path(row['file']).name for backend,row in rows.items()}
 
 
@@ -142,16 +149,57 @@ def dependency_evidence(receipt,rows,platform):
     require(isinstance(overrides,dict) and set(overrides)<={'CONDA_OVERRIDE_CUDA','CONDA_OVERRIDE_GLIBC'},'Unexpected virtual override evidence')
 
 
+def source_evidence(folder, manifest, manifest_sha, pip_receipt):
+    source=manifest['source_sdist']
+    require(source['file']==testpypi_files.SDIST_NAME,'Unexpected source filename')
+    path=folder/'acceptance.json'
+    data=read(path)
+    require(data.get('passed') is True and data.get('manifest_sha256')==manifest_sha
+            and data.get('platform')=='linux-x86_64' and data.get('python')=='3.11'
+            and data.get('mode')==data.get('route')=='sdist'
+            and data.get('registry_index')==TEST_INDEX and data.get('scientific_dependency_index')==PYPI_INDEX,
+            'Source registry receipt differs')
+    require(all(data.get(k) is False for k in ('hardware_validation','gpu_execution_performed','complete_events_verified')),
+            'Source receipt misstates hardware coverage')
+    download_evidence(folder,data,{'cpu':source},'sdist','linux-x86_64')
+    testpypi_files.pypi_dependency_report(read(folder/'source-dependencies.json'))
+    require(data['scientific_requirements']==pip_receipt['scientific_requirements'], 'Source scientific requirements differ')
+    report=read(folder/'source-install.json')
+    items=report.get('install',[])
+    require(report.get('version')=='1' and len(items)==1
+            and project_name(items[0]['metadata']['name'])=='pypims-subgrid'
+            and items[0]['metadata']['version']=='0.1.0','Source pip install report differs')
+    origin=items[0]['download_info']
+    location=urlsplit(origin['url'])
+    require(origin==data['installed_from'] and origin['archive_info']['hashes']['sha256']==source['sha256']
+            and location.scheme=='file' and not location.netloc and not location.query and not location.fragment
+            and location.path.endswith('/sdist/downloads/'+source['file']), 'Source pip installation archive SHA or path differs')
+    native=data['native']
+    basename=data['native_copy']
+    prefix=data['sys_prefix']
+    require(prefix.startswith('/') and prefix!=pip_receipt['sys_prefix']
+            and re.fullmatch(r'_flood_cpu(?:\.[A-Za-z0-9_-]+)*\.so',basename) is not None
+            and native['path'].startswith(prefix+'/') and native['path'].endswith('/pypims/'+basename)
+            and native.get('available') is True and native.get('cuda') is False and native.get('openmp') is True
+            and native.get('version')=='0.1.0' and sha(folder/basename)==native.get('sha256'),
+            'Source-built CPU native or fresh prefix differs')
+    cpu_controls(folder,data,native['sha256'])
+    return dict(file=folder.parent.name+'/sdist/acceptance.json',sha256=sha(path),stage='sdist',
+                platform='linux-x86_64',python='3.11',downloaded_artifacts=data['downloaded_artifacts'])
+
+
 def check(manifest_path,root,metadata_path,identifier,repository):
-    manifest=read(manifest_path);accepted_entries(manifest);manifest_sha=sha(manifest_path)
+    manifest=read(manifest_path);expected_files=accepted_entries(manifest);manifest_sha=sha(manifest_path)
     root=Path(root).resolve();require(root.is_dir(),'Missing downloaded registry artifacts')
     require(not any(p.is_symlink() for p in root.rglob('*')),'Linked registry artifact content is forbidden')
     metadata=read(metadata_path);run_metadata(metadata,identifier,repository)
     artifacts={'test-registry-%s-py%s'%(os,abi):(platform,abi) for os,platform in PLATFORMS.items() for abi in ('3.10','3.11')}
     require({p.name for p in root.iterdir()}==set(artifacts),'Missing or extra registry workflow artifacts')
     expected_receipts={name+'/'+stage+'/acceptance.json' for name in artifacts for stage in ('pip','conda-cpu','conda-paired')}
+    source_directory='test-registry-ubuntu-22.04-py3.11'
+    expected_receipts.add(source_directory+'/sdist/acceptance.json')
     actual_receipts={p.relative_to(root).as_posix() for p in root.rglob('acceptance.json')}
-    require(actual_receipts==expected_receipts,'Require exactly twelve registry receipts')
+    require(actual_receipts==expected_receipts,'Require exactly thirteen registry receipts')
     results=[]
     for name,(platform,abi) in artifacts.items():
         directory=root/name
@@ -172,7 +220,9 @@ def check(manifest_path,root,metadata_path,identifier,repository):
                 for report in ('scientific-install-report.json','cpu-install-report.json','cuda-install-report.json'):
                     value=read(folder/report)
                     require(value.get('version')=='1' and isinstance(value.get('install'),list) and bool(value['install']),'Missing pip install report')
-                    if report!='scientific-install-report.json':
+                    if report=='scientific-install-report.json':
+                        testpypi_files.pypi_dependency_report(value)
+                    else:
                         backend='cpu' if report=='cpu-install-report.json' else 'cuda12'
                         expected_name='pypims-subgrid' if backend=='cpu' else 'pypims-subgrid-cuda12'
                         matches=[r for r in value['install'] if project_name(r.get('metadata',{}).get('name'))==expected_name]
@@ -193,9 +243,20 @@ def check(manifest_path,root,metadata_path,identifier,repository):
             if stage!='conda-paired':cpu_controls(folder,receipt,wheel_rows['cpu']['native_binary_sha256'])
             results.append(dict(file=receipt_path.relative_to(root).as_posix(),sha256=sha(receipt_path),
                 platform=platform,python=abi,stage=stage,downloaded_artifacts=receipt['downloaded_artifacts']))
+    directory=root/source_directory
+    results.append(source_evidence(directory/'sdist',manifest,manifest_sha,read(directory/'pip/acceptance.json')))
+    covered={}
+    for result in results:
+        for item in result['downloaded_artifacts']:
+            name=item['file']
+            if result['stage'].startswith('conda-'):
+                name=result['platform']+'/'+name
+            covered[name]=item['sha256']
+    require(covered==expected_files,'Registry downloads must cover every accepted file with its exact SHA')
     return dict(passed=True,version='0.1.0',scope='Production registry prerequisite only; independent hardware/numerical acceptance remains required',
         repository=repository,test_registry_run_id=identifier,workflow_metadata_sha256=sha(metadata_path),
-        accepted_manifest_sha256=manifest_sha,receipt_count=12,matrix_jobs=4,cpu_controls=16,
+        accepted_manifest_sha256=manifest_sha,receipt_count=len(results),matrix_jobs=4,cpu_controls=18,
+        unique_release_files=len(covered),
         receipts=results,hardware_acceptance_inferred=False)
 
 
@@ -209,7 +270,7 @@ def main():
     require(a.receipts.resolve() not in a.output.resolve().parents,'Keep evidence outside downloaded artifacts')
     result=check(a.manifest,a.receipts,a.run_metadata,a.workflow_run_id,a.repository)
     with a.output.open('x',encoding='utf-8') as stream:stream.write(json.dumps(result,indent=2)+'\n')
-    print('PASS: twelve exact test-registry receipts / 十二份精确测试注册表收据通过')
+    print('PASS: 17 distributions covered by 13 exact test-registry receipts / 13 份收据已覆盖全部 17 件发行包')
 
 
 if __name__=='__main__':main()

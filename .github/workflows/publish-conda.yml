@@ -65,7 +65,7 @@ jobs:
           pattern: test-registry-*
           path: test-registry-receipts
           merge-multiple: false
-      - name: Require twelve exact test-registry receipts before production
+      - name: Require all 17 files and 13 exact test-registry receipts before production
         if: inputs.label == 'main'
         env:
           TEST_REGISTRY_RUN_ID: ${{ inputs.test_registry_run_id }}
