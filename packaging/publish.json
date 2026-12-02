@@ -1,10 +1,16 @@
 {
   "version": "0.1.0",
-  "status": "preparing",
+  "status": "published",
   "pypi_owner": "lujiabo98",
   "testpypi_owner": "lujiabo98",
   "anaconda_owner": "lujiabo98",
   "cpu_project": "pypims-subgrid",
   "cuda_project": "pypims-subgrid-cuda12",
-  "numerical_baseline": "80d00736cc9865b47a1f7cc71e2b6ae740c39d3e"
+  "numerical_baseline": "80d00736cc9865b47a1f7cc71e2b6ae740c39d3e",
+  "repository": "lujiabo98/pypims-subgrid",
+  "pypi_index": "https://pypi.org/simple/",
+  "conda_channel": "https://conda.anaconda.org/lujiabo98",
+  "conda_label": "main",
+  "test_registry_run_id": 46805354386,
+  "accepted_manifest_sha256": "bf6d52896740c4cd230cc5010f6003f4ced098149d632984e28e1a49c8407e3f"
 }

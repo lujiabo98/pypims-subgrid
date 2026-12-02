@@ -28,7 +28,7 @@ Fixed limits: synthetic mass 1e-6; complete mass 1e-4; same-state normalized ope
 
 Each unique native binary must pass the required synthetic/window/full-event controls. The same binary wrapped in wheel and conda can reuse numeric evidence after hashes are verified; both installation routes still need clean-environment tests. CPU runs on an actual no-GPU HPC node; GPU/single-node N-GPU runs use the allocated hardware. Four/eight-GPU logic tests do not certify those GPU counts or unavailable P2P paths. ASan interpreter-exit leak detection was outside the research acceptance scope. No new full ordinary 5 m HF event is claimed.
 
-The publication gate rejects pending or missing evidence. Wheel repair, driver/runtime and glibc requirements are tested explicitly. Current artifacts are not declared published until TestPyPI/channel installation and the complete distribution matrix pass.
+The publication gate rejects pending or missing evidence. Wheel repair, driver/runtime and glibc requirements are tested explicitly. The four [test registry jobs](https://github.com/lujiabo98/pypims-subgrid/actions/runs/46805354386) verified installation of the 0.1.0 release files on Windows and Linux with Python 3.10 and 3.11.
 
 Postprocessing also validates the original run and reference indices before reading rasters. A relative mass residual must be finite, nonnegative and within the unchanged complete-event limit. The HF reference must contain exactly 274 unique, unshifted timestamps from 0 to 245700 s at 900 s intervals. Fractional timestamp shifts and duplicate frames are rejected before integer conversion; they cannot be hidden by dictionary keys. These input checks leave metrics for valid frozen data unchanged.
 

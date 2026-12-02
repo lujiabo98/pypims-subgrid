@@ -6,15 +6,15 @@ An independent GPLv3 extension of [pypims](https://github.com/pypims/pypims) / [
 
 ## Release status
 
-The 0.1.0 CPU/OpenMP and CUDA binaries passed clean-install and complete Carlisle event checks on Windows and Linux. The [acceptance manifest](packaging/acceptance.json) identifies the eight wheels, eight conda packages and source archive by SHA-256. Registry installation and publication are tracked separately.
+The 0.1.0 CPU/OpenMP and CUDA binaries passed clean-install and complete Carlisle event checks on Windows and Linux. The [acceptance manifest](packaging/acceptance.json) identifies the eight wheels, eight conda packages and source archive by SHA-256. Version 0.1.0 is available on PyPI and the lujiabo98 conda channel. [PyPI CPU](https://pypi.org/project/pypims-subgrid/0.1.0/) · [PyPI CUDA](https://pypi.org/project/pypims-subgrid-cuda12/0.1.0/) · [Conda CPU](https://anaconda.org/lujiabo98/pypims-subgrid) · [Conda CUDA](https://anaconda.org/lujiabo98/pypims-subgrid-cuda12)
 
 ## Install
 
-Use Python 3.10 or 3.11 in a new environment. The intended registry commands, once the release is published, are:
+In a new Python 3.10 or 3.11 environment, choose the CPU package or the CUDA 12 extra.
 
 ```bash
-python -m pip install pypims-subgrid
-python -m pip install "pypims-subgrid[cuda12]"
+python -m pip install "pypims-subgrid==0.1.0"
+python -m pip install "pypims-subgrid[cuda12]==0.1.0"
 ```
 
 The first command installs CPU/OpenMP. The second additionally installs the matching CUDA backend. CUDA calls require a supported NVIDIA driver; CPU calls do not initialize CUDA. Do not install upstream `pypims` into the same environment because both projects use the `pypims` import name.

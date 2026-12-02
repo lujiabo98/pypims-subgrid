@@ -4,23 +4,23 @@
 
 ## 安装与识别
 
-0.1.0 在验收报告明确发布前均为候选发行版。使用新环境，不混装上游 `pypims`。首批二进制目标为 Python 3.10/3.11。注册表安装命令在正式发布后才可使用。
+在 Windows x64 或 Linux x86_64 的 Python 3.10 或 3.11 新环境中，可从 PyPI 安装 0.1.0 二进制包。上游 `pypims` 使用相同的导入名称，须另建环境。
 
 ```bash
-python -m pip install pypims-subgrid
-python -m pip install "pypims-subgrid[cuda12]"
+python -m pip install "pypims-subgrid==0.1.0"
+python -m pip install "pypims-subgrid[cuda12]==0.1.0"
 pypims-subgrid info
 ```
 
 本地 wheel 安装将包名替换为 wheel 路径。先安装 CPU wheel，需要 GPU 时再安装同版本 CUDA wheel。已验收二进制 wheel 不需要编译器。首发版本将 rasterio 限制为低于 1.4.4、Pillow 低于 12.3，以便 glibc 2.17 系统使用兼容的二进制依赖，避免意外转入 GDAL 源码编译。CPU 不需要 CUDA 或 NVIDIA 驱动；GPU 需要兼容驱动。CUDA 工具包是编译依赖，不是正常安装已验收 wheel 的必要条件。
 
-Conda 发布使用 `lujiabo98` channel，记录于 `packaging/publish.json`。实际发布核验前使用本地 recipe 构建；以下仓库命令说明计划中的安装方式：
+Conda 包已发布到 `lujiabo98` 频道的 `main` 标签，依赖由 conda-forge 提供。先安装 CPU 包，需要 GPU 时再安装 CUDA 包。
 
 ```bash
 conda create -n sgs python=3.11
 conda activate sgs
-conda install -c lujiabo98 -c conda-forge pypims-subgrid
-conda install -c lujiabo98 -c conda-forge pypims-subgrid-cuda12
+conda install -c lujiabo98 -c conda-forge pypims-subgrid=0.1.0
+conda install -c lujiabo98 -c conda-forge pypims-subgrid-cuda12=0.1.0
 ```
 
 Linux 源码安装，从干净克隆和已准备依赖开始：
@@ -51,7 +51,7 @@ pypims-subgrid info
 研究版已测试工具链为 RTX 5080 工作站上的 MSVC/CUDA 12.9，以及学校 RTX 3090 节点上的 GCC 10.5/CUDA 12.8。0.1.0 Linux wheel 已通过符号检查，wheel 和 conda 两条路线均在 glibc 2.17、Python 3.10 和 3.11 上通过安装验收。在无 GPU 节点，1 线程与 12 线程小算例的状态快照、时间步、测站和最大水深图逐字节一致。`info` 输出实际原生模块路径与哈希。其 `available` 表示原生代码可导入，`availability_scope=native_module` 且 `device_probe_performed=false`，并不表示已经分配 GPU；求解器在执行时检查分配设备。便携 GNU/Linux wheel 在链接时显式启用 `PYPIMS_STATIC_CXX_RUNTIME=ON` 并保留 GCC 运行库声明；普通源码构建默认关闭该选项。在源码目录外运行，避免遮蔽已安装模块。
 
 
-Linux conda CUDA 候选针对 RTX 3090 SASS 路径使用 `__cuda>=12.2`；对应已验收研究节点记录的驱动为 535.104.05。Windows CUDA 包目标为 `__cuda>=12.9`。这是驱动能力要求，与 CUDA 12.8/12.9 编译工具包版本分别记录。0.1.0 Linux 安装测试在实际分配的两张卡上分别完成了单卡和双卡运行，实测 CUDA 驱动 API 为 12.2。CUDA 次版本兼容存在功能和 PTX 限制，较旧驱动依赖已编译的 sm_86 SASS 路径；RTX 5080 须使用支持 Blackwell 的驱动。安装包不会安装或更新 NVIDIA 驱动。见 [NVIDIA 次版本兼容说明](https://docs.nvidia.com/deploy/cuda-compatibility/minor-version-compatibility.html)。
+Linux conda CUDA 包针对 RTX 3090 SASS 路径使用 `__cuda>=12.2`；对应已验收研究节点记录的驱动为 535.104.05。Windows CUDA 包目标为 `__cuda>=12.9`。这是驱动能力要求，与 CUDA 12.8/12.9 编译工具包版本分别记录。0.1.0 Linux 安装测试在实际分配的两张卡上分别完成了单卡和双卡运行，实测 CUDA 驱动 API 为 12.2。CUDA 次版本兼容存在功能和 PTX 限制，较旧驱动依赖已编译的 sm_86 SASS 路径；RTX 5080 须使用支持 Blackwell 的驱动。安装包不会安装或更新 NVIDIA 驱动。见 [NVIDIA 次版本兼容说明](https://docs.nvidia.com/deploy/cuda-compatibility/minor-version-compatibility.html)。
 
 ## 合成冒烟
 

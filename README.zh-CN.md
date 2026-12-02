@@ -6,15 +6,15 @@
 
 ## 发布状态
 
-0.1.0 的 CPU/OpenMP 和 CUDA 二进制已通过 Windows 与 Linux 干净环境安装及 Carlisle 完整事件验收。[发行包验收清单](packaging/acceptance.json) 列出 8 个 wheel、8 个 conda 包及 1 个源码包的 SHA-256。注册表安装验证和公开发布进度另行记录。
+0.1.0 的 CPU/OpenMP 和 CUDA 二进制已通过 Windows 与 Linux 干净环境安装及 Carlisle 完整事件验收。[发行包验收清单](packaging/acceptance.json) 列出 8 个 wheel、8 个 conda 包及 1 个源码包的 SHA-256。0.1.0 已在 PyPI 和 lujiabo98 的 conda 频道发布。[PyPI CPU 包](https://pypi.org/project/pypims-subgrid/0.1.0/) · [PyPI CUDA 包](https://pypi.org/project/pypims-subgrid-cuda12/0.1.0/) · [Conda CPU 包](https://anaconda.org/lujiabo98/pypims-subgrid) · [Conda CUDA 包](https://anaconda.org/lujiabo98/pypims-subgrid-cuda12)
 
 ## 安装
 
-使用 Python 3.10 或 3.11 的新环境。以下为正式发布后的目标注册表安装命令：
+在 Python 3.10 或 3.11 的新环境中，按需选择 CPU 包或 CUDA 12 扩展。
 
 ```bash
-python -m pip install pypims-subgrid
-python -m pip install "pypims-subgrid[cuda12]"
+python -m pip install "pypims-subgrid==0.1.0"
+python -m pip install "pypims-subgrid[cuda12]==0.1.0"
 ```
 
 第一条安装 CPU/OpenMP；第二条额外安装同版本 CUDA 后端。CUDA 调用需要受支持的 NVIDIA 驱动，CPU 调用不初始化 CUDA。同一环境不要再安装上游 `pypims`，因为两个项目都使用 `pypims` 导入名称。

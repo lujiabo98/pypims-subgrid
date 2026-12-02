@@ -4,23 +4,23 @@
 
 ## Install and identify
 
-The 0.1.0 distribution is a release candidate until the acceptance report says published. Use a new environment; do not mix upstream `pypims` with this fork. Python 3.10/3.11 binaries are the first target. Registry commands are enabled only after publication.
+Install the 0.1.0 binaries from PyPI in a new Python 3.10 or 3.11 environment on Windows x64 or Linux x86_64. Upstream `pypims` uses the same import name and requires a separate environment.
 
 ```bash
-python -m pip install pypims-subgrid
-python -m pip install "pypims-subgrid[cuda12]"
+python -m pip install "pypims-subgrid==0.1.0"
+python -m pip install "pypims-subgrid[cuda12]==0.1.0"
 pypims-subgrid info
 ```
 
 For local wheels, replace the package name with the wheel path. Install the CPU wheel first, followed by the matching-version CUDA wheel when required. No compiler is needed for accepted binary wheels. The initial release limits rasterio to versions below 1.4.4 and Pillow below 12.3 so that installation on glibc 2.17 can use its compatible binary wheels instead of unexpectedly compiling GDAL. CPU requires neither CUDA nor an NVIDIA driver; GPU requires a compatible driver. CUDA toolkits are build-time requirements, not required for normal accepted-wheel installation.
 
-Conda publication uses the `lujiabo98` channel, recorded in `packaging/publish.json`. Until publication is verified, build the local recipe; the following registry commands describe the planned installation:
+Conda packages are available from the `main` label of the `lujiabo98` channel, with dependencies from conda-forge. Install the CPU package first, then add the CUDA package if needed.
 
 ```bash
 conda create -n sgs python=3.11
 conda activate sgs
-conda install -c lujiabo98 -c conda-forge pypims-subgrid
-conda install -c lujiabo98 -c conda-forge pypims-subgrid-cuda12
+conda install -c lujiabo98 -c conda-forge pypims-subgrid=0.1.0
+conda install -c lujiabo98 -c conda-forge pypims-subgrid-cuda12=0.1.0
 ```
 
 Source installation on Linux, from a clean clone and prepared dependencies:
