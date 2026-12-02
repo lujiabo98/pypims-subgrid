@@ -6,8 +6,13 @@ on:
         description: Verify TestPyPI while the conda test channel is unavailable
         type: boolean
         default: false
+      resume_run_id:
+        description: Restore successful stages from a completed full matrix run on main
+        type: string
+        required: false
 permissions:
   contents: read
+  actions: read
 jobs:
   install:
     strategy:
@@ -40,20 +45,33 @@ jobs:
         run: python scripts/collect_accepted.py preflight --manifest packaging/acceptance.json
       - name: Prepare fresh interpreters outside the source checkout
         run: |
-          conda create -y --override-channels -c conda-forge -n registry-pip "python=$TEST_PYTHON" pip packaging=24.2
           CHECK_ROOT="$RUNNER_TEMP/test-registries-${TEST_PYTHON}"
           mkdir "$CHECK_ROOT"
           echo "CHECK_ROOT=$CHECK_ROOT" >> "$GITHUB_ENV"
           if [[ "$RUNNER_OS" == Windows ]]; then PLATFORM=windows-x86_64; else PLATFORM=linux-x86_64; fi
           echo "TEST_PLATFORM=$PLATFORM" >> "$GITHUB_ENV"
-      - name: Download exact TestPyPI pair, install CPU controls, then import add-on
+      - name: Restore verified stages from the selected full run
+        if: inputs.resume_run_id != ''
+        id: restore
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.resume_run_id }}
+          MATRIX_OS: ${{ matrix.os }}
+          PARTIAL: ${{ inputs.testpypi_only }}
         run: |
+          [[ "$PARTIAL" != true ]]
+          python scripts/restore_registry_stages.py --run-id "$SOURCE_RUN" --os "$MATRIX_OS" --python "$TEST_PYTHON" \
+            --manifest packaging/acceptance.json --output "$CHECK_ROOT" --cpu-spec "$RUNNER_TEMP/registry-cpu-explicit.txt"
+      - name: Download exact TestPyPI pair, install CPU controls, then import add-on
+        if: steps.restore.outputs.pip != 'true'
+        run: |
+          conda create -y --override-channels -c conda-forge -n registry-pip "python=$TEST_PYTHON" pip packaging=24.2
           cd "$CHECK_ROOT"
           conda run -n registry-pip python "$GITHUB_WORKSPACE/scripts/verify_registry_artifacts.py" \
             --mode pip --manifest "$GITHUB_WORKSPACE/packaging/acceptance.json" \
             --platform "$TEST_PLATFORM" --python "$TEST_PYTHON" --output "$CHECK_ROOT/pip"
       - name: Install the exact TestPyPI source archive in a separate CPU prefix
-        if: matrix.os == 'ubuntu-22.04' && matrix.python == '3.11'
+        if: matrix.os == 'ubuntu-22.04' && matrix.python == '3.11' && steps.restore.outputs.sdist != 'true'
         run: |
           conda create -y --override-channels -c conda-forge -n registry-sdist "python=$TEST_PYTHON" pip packaging=24.2
           cd "$CHECK_ROOT"
@@ -64,7 +82,7 @@ jobs:
       # Solver targets below are explicitly simulated CI targets, not HPC hardware evidence.
       # 下列求解器目标明确属于 CI 模拟，不作为 HPC 硬件验收证据。
       - name: Resolve actual conda test-label CPU package (CI target only)
-        if: inputs.testpypi_only != true
+        if: inputs.testpypi_only != true && steps.restore.outputs.conda_cpu != 'true'
         env:
           CONDA_OVERRIDE_GLIBC: ${{ matrix.os == 'ubuntu-22.04' && '2.17' || '' }}
         run: |
@@ -80,12 +98,15 @@ jobs:
             --platform "$TEST_PLATFORM" --python "$TEST_PYTHON" \
             --wheels "$CHECK_ROOT/pip/downloads" --output "$CHECK_ROOT/conda-cpu"
       - name: Resolve actual conda test-label add-on (simulated CUDA target; no GPU execution)
-        if: inputs.testpypi_only != true
+        if: inputs.testpypi_only != true && steps.restore.outputs.conda_paired != 'true'
         env:
           CONDA_OVERRIDE_GLIBC: ${{ matrix.os == 'ubuntu-22.04' && '2.17' || '' }}
           CONDA_OVERRIDE_CUDA: ${{ matrix.os == 'ubuntu-22.04' && '12.2' || '12.9' }}
         run: |
           TAG=${TEST_PYTHON/./}
+          if [[ -f "$RUNNER_TEMP/registry-cpu-explicit.txt" ]]; then
+            conda create -y -n registry-conda --file "$RUNNER_TEMP/registry-cpu-explicit.txt"
+          fi
           conda install -y -n registry-conda --json --override-channels --strict-channel-priority \
             -c https://conda.anaconda.org/lujiabo98/label/test -c conda-forge \
             "pypims-subgrid=0.1.0=py${TAG}_cpu_0" "pypims-subgrid-cuda12=0.1.0=py${TAG}_cuda12_0" \
