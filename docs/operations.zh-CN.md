@@ -48,10 +48,10 @@ Remove-Item Env:PYPIMS_DISTRIBUTION
 pypims-subgrid info
 ```
 
-研究版已测试工具链为 RTX 5080 工作站上的 MSVC/CUDA 12.9，以及学校 RTX 3090 节点上的 GCC 10.5/CUDA 12.8。新 0.1.0 二进制单独验收。Linux wheel 须先通过 glibc／符号检查，才能称为支持 glibc 2.17 HPC；否则使用冻结站点环境或源码构建。`info` 输出实际原生模块路径与哈希。其 `available` 表示原生代码可导入，`availability_scope=native_module` 且 `device_probe_performed=false`，并不表示已经分配 GPU；求解器在执行时检查分配设备。便携 GNU/Linux wheel 在链接时显式启用 `PYPIMS_STATIC_CXX_RUNTIME=ON` 并保留 GCC 运行库声明；普通源码构建默认关闭该选项。在源码目录外运行，避免遮蔽已安装模块。
+研究版已测试工具链为 RTX 5080 工作站上的 MSVC/CUDA 12.9，以及学校 RTX 3090 节点上的 GCC 10.5/CUDA 12.8。0.1.0 Linux wheel 已通过符号检查，wheel 和 conda 两条路线均在 glibc 2.17、Python 3.10 和 3.11 上通过安装验收。在无 GPU 节点，1 线程与 12 线程小算例的状态快照、时间步、测站和最大水深图逐字节一致。`info` 输出实际原生模块路径与哈希。其 `available` 表示原生代码可导入，`availability_scope=native_module` 且 `device_probe_performed=false`，并不表示已经分配 GPU；求解器在执行时检查分配设备。便携 GNU/Linux wheel 在链接时显式启用 `PYPIMS_STATIC_CXX_RUNTIME=ON` 并保留 GCC 运行库声明；普通源码构建默认关闭该选项。在源码目录外运行，避免遮蔽已安装模块。
 
 
-Linux conda CUDA 候选针对 RTX 3090 SASS 路径使用 `__cuda>=12.2`；对应已验收研究节点记录的驱动为 535.104.05。Windows CUDA 包目标为 `__cuda>=12.9`。这是驱动能力要求，与 CUDA 12.8/12.9 编译工具包版本分别记录。最新原生 GPU 仍须在发布前完成实机验收。CUDA 次版本兼容存在功能和 PTX 限制，较旧驱动依赖已编译的 sm_86 SASS 路径；RTX 5080 须使用支持 Blackwell 的驱动。安装包不会安装或更新 NVIDIA 驱动。见 [NVIDIA 次版本兼容说明](https://docs.nvidia.com/deploy/cuda-compatibility/minor-version-compatibility.html)。
+Linux conda CUDA 候选针对 RTX 3090 SASS 路径使用 `__cuda>=12.2`；对应已验收研究节点记录的驱动为 535.104.05。Windows CUDA 包目标为 `__cuda>=12.9`。这是驱动能力要求，与 CUDA 12.8/12.9 编译工具包版本分别记录。0.1.0 Linux 安装测试在实际分配的两张卡上分别完成了单卡和双卡运行，实测 CUDA 驱动 API 为 12.2。CUDA 次版本兼容存在功能和 PTX 限制，较旧驱动依赖已编译的 sm_86 SASS 路径；RTX 5080 须使用支持 Blackwell 的驱动。安装包不会安装或更新 NVIDIA 驱动。见 [NVIDIA 次版本兼容说明](https://docs.nvidia.com/deploy/cuda-compatibility/minor-version-compatibility.html)。
 
 ## 合成冒烟
 

@@ -6,7 +6,7 @@ An independent GPLv3 extension of [pypims](https://github.com/pypims/pypims) / [
 
 ## Release status
 
-The numerical baseline is the accepted `sgs-v9-cpu` research release. This clean `0.1.0` distribution is being validated: registry packages and the new binaries must pass their own gates before publication. The complete private research history remains separately archived. Do not treat a successful build as full-event acceptance.
+The 0.1.0 CPU/OpenMP and CUDA binaries passed clean-install and complete Carlisle event checks on Windows and Linux. The [acceptance manifest](packaging/acceptance.json) identifies the eight wheels, eight conda packages and source archive by SHA-256. Registry installation and publication are tracked separately.
 
 ## Install
 
@@ -33,7 +33,7 @@ Choose one explicit backend for each prepared case. CPU threads do not imply GPU
 
 ## Carlisle research benchmark
 
-The accepted research baseline compares a 5 m HF simulation with four SGS grids over 245700 s. All rows share CFL 0.0625, 1000 hydraulic levels, Manning n=0.055, the same 600×920-pixel physical evaluation domain and a 0.03 m wet threshold. These are HF-reference results; new 0.1.0 artifact acceptance remains pending.
+The accepted research baseline compares a 5 m HF simulation with four SGS grids over 245700 s. All rows share CFL 0.0625, 1000 hydraulic levels, Manning n=0.055, the same 600×920-pixel physical evaluation domain and a 0.03 m wet threshold. The table gives errors relative to the 5 m HF simulation. The [0.1.0 validation results](docs/validation.md) report agreement between backends on the same frozen inputs.
 
 | Grid / m | Coarsening | Maximum-depth RMSE / m | CSI |
 |---|---:|---:|---:|
