@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import urllib.request
 import zipfile
 
@@ -221,11 +222,25 @@ def sdist_route(output, source, wheels):
     requirements=scientific_requirements(wheels['cpu'])
     pip=[sys.executable,'-m','pip']
     run(pip+['install','--no-cache-dir','--only-binary=:all:','--index-url',PYPI_INDEX,
-             '--report',output/'source-dependencies.json','cmake==3.27.9','pybind11==2.10.4',
+             '--report',output/'source-dependencies.json','pybind11==2.10.4',
              'setuptools','wheel',*requirements],output,'source-dependencies',env)
     testpypi_files.pypi_dependency_report(json.loads((output/'source-dependencies.json').read_bytes()))
-    run(pip+['install','--no-cache-dir','--no-index','--no-deps','--no-build-isolation',
-             '--report',output/'source-install.json',archive],output,'source-install',env)
+    # Keep the exact build tool outside the runtime prefix checked below.
+    # 将同版构建工具安装在独立目录，运行时前缀单独接受依赖核验。
+    with tempfile.TemporaryDirectory(prefix='pypims-build-cmake-') as tool_directory:
+        tool_report = output / 'source-cmake-install.json'
+        run(pip+['install','--no-cache-dir','--only-binary=:all:','--no-deps',
+                 '--index-url',PYPI_INDEX,'--target',tool_directory,'--report',tool_report,
+                 'cmake==3.27.9'],output,'source-cmake-install',env)
+        testpypi_files.pypi_dependency_report(json.loads(tool_report.read_bytes()))
+        executable = 'cmake.exe' if os.name == 'nt' else 'cmake'
+        cmake = Path(tool_directory) / 'cmake' / 'data' / 'bin' / executable
+        run([cmake,'--version'],output,'source-cmake-version',env)
+        if (output/'source-cmake-version.log').read_text().splitlines()[0] != 'cmake version 3.27.9':
+            raise ValueError('Unexpected source-build CMake version')
+        build_env = dict(env, CMAKE_EXECUTABLE=str(cmake))
+        run(pip+['install','--no-cache-dir','--no-index','--no-deps','--no-build-isolation',
+                 '--report',output/'source-install.json',archive],output,'source-install',build_env)
     run(pip+['check'],output,'source-pip-check',env)
     importlib.invalidate_caches()
     from pypims import flood
