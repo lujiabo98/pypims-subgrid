@@ -1,6 +1,11 @@
 name: Verify exact TestPyPI and conda test-label installations
 on:
   workflow_dispatch:
+    inputs:
+      testpypi_only:
+        description: Verify TestPyPI while the conda test channel is unavailable
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -59,6 +64,7 @@ jobs:
       # Solver targets below are explicitly simulated CI targets, not HPC hardware evidence.
       # 下列求解器目标明确属于 CI 模拟，不作为 HPC 硬件验收证据。
       - name: Resolve actual conda test-label CPU package (CI target only)
+        if: inputs.testpypi_only != true
         env:
           CONDA_OVERRIDE_GLIBC: ${{ matrix.os == 'ubuntu-22.04' && '2.17' || '' }}
         run: |
@@ -74,6 +80,7 @@ jobs:
             --platform "$TEST_PLATFORM" --python "$TEST_PYTHON" \
             --wheels "$CHECK_ROOT/pip/downloads" --output "$CHECK_ROOT/conda-cpu"
       - name: Resolve actual conda test-label add-on (simulated CUDA target; no GPU execution)
+        if: inputs.testpypi_only != true
         env:
           CONDA_OVERRIDE_GLIBC: ${{ matrix.os == 'ubuntu-22.04' && '2.17' || '' }}
           CONDA_OVERRIDE_CUDA: ${{ matrix.os == 'ubuntu-22.04' && '12.2' || '12.9' }}
@@ -92,7 +99,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: test-registry-${{ matrix.os }}-py${{ matrix.python }}
+          name: ${{ inputs.testpypi_only && 'testpypi' || 'test-registry' }}-${{ matrix.os }}-py${{ matrix.python }}
           path: ${{ env.CHECK_ROOT }}/
           include-hidden-files: true
           if-no-files-found: warn
