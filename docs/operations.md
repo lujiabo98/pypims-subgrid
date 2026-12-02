@@ -2,6 +2,8 @@
 
 [简体中文](operations.zh-CN.md) · [Home](../README.md)
 
+To install the CPU package and run the first model on Windows or Linux, start with the [CPU quick start](../README.md#quick-start-on-cpu). To set up a case from your own terrain and forcing, see the [custom case guide](custom-case.md).
+
 ## Install and identify
 
 Install the 0.1.0 binaries from PyPI in a new Python 3.10 or 3.11 environment on Windows x64 or Linux x86_64. Upstream `pypims` uses the same import name and requires a separate environment.
@@ -55,20 +57,44 @@ The Linux conda CUDA target uses `__cuda>=12.2` for the RTX 3090 SASS path; the 
 
 ## Synthetic smoke
 
-Choose a new output directory each time. Ratio one tests the ordinary grid; ratio two tests SGS. The expected final depth is 0.01 m, with relative mass residual at most 1e-6.
+Run the commands from a writable directory outside the repository, with the package environment active. Use a new case directory for each run. Ratio 1 tests the ordinary grid and ratio 2 tests SGS. Both CPU cases are in the [CPU quick start](../README.md#quick-start-on-cpu). After installing the CUDA add-on, choose the single-GPU or multi-GPU smoke command that matches your allocation.
 
 ```bash
-pypims-subgrid smoke --backend cpu --threads 4 --ratio 1 --case /work/smoke_cpu_grid
-pypims-subgrid smoke --backend cpu --threads 4 --ratio 2 --case /work/smoke_cpu_sgs
-pypims-subgrid smoke --backend gpu --devices 0 --ratio 2 --case /work/smoke_gpu
-pypims-subgrid smoke --backend mgpu --devices 0 1 --ratio 2 --case /work/smoke_mgpu
+pypims-subgrid smoke --backend gpu --devices 0 --ratio 2 --case smoke-gpu
+pypims-subgrid smoke --backend mgpu --devices 0 1 --ratio 2 --case smoke-mgpu
 ```
 
-The workstation has one GPU; run the multi-GPU command only in an allocation with enough devices. Logical device IDs refer to the process-visible allocation. CPU always uses the global domain, not one partition per thread.
+Check `smoke.json` for `"passed": true`. Both the final depth error relative to 0.01 m and the relative mass residual must be at most `1e-6`. GPU device IDs are logical IDs within the process-visible allocation. Multi-GPU uses one node and needs the stated number of visible devices.
+
+## Python rainfall example
+
+From the working directory and virtual environment created in the quick start, download and run the example for version 0.1.0. It generates a fine DEM, writes SGS inputs with `IO.InputHipims`, and runs the CPU solver. The source shows how to set the grid ratio, boundary, rainfall, runtime and gauge. [Example source](../examples/sgs/rain_basin.py)
+
+**Windows PowerShell**
+
+```powershell
+Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/lujiabo98/pypims-subgrid/v0.1.0/examples/sgs/rain_basin.py' -OutFile rain_basin.py
+& .\.venv\Scripts\python.exe rain_basin.py --backend cpu --threads 4 --case rain-basin-cpu
+```
+
+**Linux**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lujiabo98/pypims-subgrid/v0.1.0/examples/sgs/rain_basin.py -o rain_basin.py
+./.venv/bin/python rain_basin.py --backend cpu --threads 4 --case rain-basin-cpu
+```
+
+The script prints the maximum error against the expected depth of 0.01 m and writes the final depth raster to `rain-basin-cpu/output/h_100.asc`. To inspect the inputs before solving, append `--prepare-only` and use a new case directory. The prepared inputs are under the case's `input/` directory.
+
+## Troubleshooting
+
+- **Package or CLI cannot be found.** Use the interpreter or executable inside the environment that received the package. `pypims-subgrid info` prints the actual native module path and hash. If it picks up a source checkout or upstream `pypims`, run outside the checkout and reinstall into a clean environment.
+- **GPU backend imports but fails at startup.** Verify both the matching CUDA add-on and a device visible to the job, then try the single-GPU smoke with logical device `0`. `info` verifies native module import. The smoke run exercises the allocated device.
+- **Case directory already exists.** Supply a new `--case` path and keep the earlier results for comparison.
 
 ## Carlisle runs
 
-Import the frozen bundle and its file-level manifest. It contains `Coarse_25m/input` through `Coarse_200m/input`; fine DEM, HF frames and observations are separate references. Choose one backend per run root, and repeat for 25, 50, 100 and 200 m before full evaluation.
+The commands below require a separately obtained frozen input bundle and its file-level SHA-256 manifest. The public repository and 0.1.0 release assets provide the benchmark documentation and model distribution. Obtain the required data with permission and follow the manifest format before running the case. The bundle contains `Coarse_25m/input` through `Coarse_200m/input`. Full evaluation also requires independent reference files for the fine DEM, HF frames and evaluation points. Observations are optional. Choose one backend per run root and run all four resolutions for full evaluation. [Carlisle data requirements](carlisle.md#input-manifest)
 
 ```bash
 pypims-subgrid carlisle run --bundle /data/carlisle_inputs --manifest /data/carlisle_inputs/manifest.json --resolution 25 --case /work/carlisle_cpu/Coarse_25m --backend cpu --threads 16
@@ -80,18 +106,22 @@ The default is the complete 245700 s event with 900 s output, CFL 0.0625 and 100
 
 Outputs include `provenance.json`, `output/mass_balance.csv`, state/gauge files and a shared parent `results.json`. CPU also writes `cpu_run_receipt.json`. Multi-GPU outputs are assembled by global cell ownership. Never sum halos or interpret internal interfaces as external boundaries. Preserve the binary and input hashes with every published result.
 
-Windows uses the same executable commands; replace `/data` and `/work` with site-specific paths, such as variables pointing at the input bundle and a fresh F-drive run root. The formal workstation setting is 16 CPU threads. Private host addresses and authentication remain in local site configuration.
+On Windows, use the same executable commands and replace `/data` and `/work` with paths accessible to PowerShell. Quote any path containing spaces. Set `--threads` to the CPU capacity available for your run. The workstation acceptance run used 16 threads.
 
 ## Slurm
 
-Use the CPU/GPU templates in `scripts/`. Request one node and one task; CPU requests 48 CPUs and no GPU. Both hcpu48 and hcpu48y use the same CPU template. The site's incorrect RealMemory value is not a physical-memory measurement; check actual memory, cgroup and affinity inside the allocation. GPU templates request exactly N devices and use allocated logical IDs. Use the literal site partition directive supported by the scheduler wrapper.
+The CPU and GPU templates run all four Carlisle resolutions on one node with one task. Copy the template for your backend and adjust the partition, time limit, CPU allocation and exclusivity to match your cluster. The CPU template uses `SLURM_CPUS_PER_TASK` for OpenMP and does not request a GPU. In the GPU template, adjust the Slurm GPU request for the exact number of devices and ensure `SGS_GPUS`, if set, matches that number. The template uses the logical device IDs within `CUDA_VISIBLE_DEVICES`. [CPU template](../scripts/carlisle_cpu.slurm) · [GPU template](../scripts/carlisle_gpu.slurm)
+
+After saving each customized script under the name shown below, submit from the directory containing that script. Set `SGS_ENV` to the installed runtime prefix, `SGS_BUNDLE` to the input directory containing `manifest.json`, and `SGS_OUTPUT` to a fresh run root per backend. The GPU command below illustrates a two-device job.
 
 ```bash
-sbatch scripts/carlisle_cpu.slurm
-sbatch scripts/carlisle_gpu.slurm
+export SGS_ENV=/work/envs/sgs
+export SGS_BUNDLE=/data/carlisle_inputs
+SGS_OUTPUT=/work/runs/carlisle_cpu sbatch ./carlisle_cpu_site.slurm
+SGS_OUTPUT=/work/runs/carlisle_gpu SGS_GPUS=2 sbatch ./carlisle_gpu_site.slurm
 ```
 
-Copy a template to a private site file and replace partition, environment, input and output paths. The school acceptance environment uses 48 CPU threads. N GPU is configurable; no cross-node MPI is implemented. Four/eight-GPU mappings have logic tests only until corresponding hardware tests pass.
+The published template defaults are from the Hohai University acceptance runs. The CPU runs used 48 threads on `hcpu48` or `hcpu48y`, and the dual-GPU template shows `hgpu2`. Check memory and CPU affinity inside your allocation. Multi-GPU execution is confined to one node. The full-event evidence covers one and two GPUs, with four- and eight-GPU mappings covered by logic tests.
 
 ## Postprocess
 

@@ -8,28 +8,31 @@ An independent GPLv3 extension of [pypims](https://github.com/pypims/pypims) / [
 
 The 0.1.0 CPU/OpenMP and CUDA binaries passed clean-install and complete Carlisle event checks on Windows and Linux. The [acceptance manifest](packaging/acceptance.json) identifies the eight wheels, eight conda packages and source archive by SHA-256. Version 0.1.0 is available on PyPI and the lujiabo98 conda channel. [PyPI CPU](https://pypi.org/project/pypims-subgrid/0.1.0/) · [PyPI CUDA](https://pypi.org/project/pypims-subgrid-cuda12/0.1.0/) · [Conda CPU](https://anaconda.org/lujiabo98/pypims-subgrid) · [Conda CUDA](https://anaconda.org/lujiabo98/pypims-subgrid-cuda12)
 
-## Install
+## Quick start on CPU
 
-In a new Python 3.10 or 3.11 environment, choose the CPU package or the CUDA 12 extra.
+Open a shell in a new writable directory outside any source checkout. The Windows x64 and Linux x86_64 wheels support Python 3.10 and 3.11. The commands use Python 3.11. With 3.10, change the launcher to `py -3.10` on Windows or `python3.10` on Linux. If `py` cannot find your installation, use the full path to its Python executable with `-m venv .venv`. Keep upstream `pypims` in a separate environment because both packages use the import name `pypims`.
+
+**Windows PowerShell**
+
+```powershell
+py -3.11 -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install "pypims-subgrid==0.1.0"
+& .\.venv\Scripts\pypims-subgrid.exe info
+& .\.venv\Scripts\pypims-subgrid.exe smoke --backend cpu --threads 4 --ratio 1 --case smoke-cpu-grid
+& .\.venv\Scripts\pypims-subgrid.exe smoke --backend cpu --threads 4 --ratio 2 --case smoke-cpu-sgs
+```
+
+**Linux**
 
 ```bash
-python -m pip install "pypims-subgrid==0.1.0"
-python -m pip install "pypims-subgrid[cuda12]==0.1.0"
+python3.11 -m venv .venv
+./.venv/bin/python -m pip install "pypims-subgrid==0.1.0"
+./.venv/bin/pypims-subgrid info
+./.venv/bin/pypims-subgrid smoke --backend cpu --threads 4 --ratio 1 --case smoke-cpu-grid
+./.venv/bin/pypims-subgrid smoke --backend cpu --threads 4 --ratio 2 --case smoke-cpu-sgs
 ```
 
-The first command installs CPU/OpenMP. The second additionally installs the matching CUDA backend. CUDA calls require a supported NVIDIA driver; CPU calls do not initialize CUDA. Do not install upstream `pypims` into the same environment because both projects use the `pypims` import name.
-
-Source builds and current artifact availability are described in the [operations guide](docs/operations.md). The first wheel matrix targets Windows x64 and Linux x86_64, Python 3.10/3.11; CUDA targets RTX 3090/5080. Other hardware and Python versions require their own validation.
-
-```python
-from pypims import IO, flood
-print(flood.backend_info("cpu"))
-flood.run_cpu(case_dir, num_threads=16)
-flood.run(case_dir)
-flood.run_mgpus(case_dir)
-```
-
-Choose one explicit backend for each prepared case. CPU threads do not imply GPU partitions; N-GPU uses allocated logical devices and is not fixed at two cards.
+The tests generate their own model inputs. Ratio 1 runs an ordinary grid and ratio 2 runs a subgrid (SGS) case. Each case directory should contain `smoke.json` with `"passed": true`. The expected final depth is 0.01 m, with `depth_max_error_m` and `budget.relative_mass_residual` both at most `1e-6`. Use new case directory names when rerunning. CUDA, conda and source installations are covered in the [operations guide](docs/operations.md).
 
 ## Carlisle research benchmark
 
@@ -44,7 +47,7 @@ The accepted research baseline compares a 5 m HF simulation with four SGS grids 
 
 ![HF and four SGS maximum-depth maps](docs/figures/carlisle/maximum_depth.en.png)
 
-The [full bilingual example](docs/carlisle.md) includes SG−HF bias, extent and error maps, process curves, all 18 point peaks, and data/figure hashes. Coarsening trades detail for computational cost; no roughness, forcing or correction coefficient was fitted to improve these scores.
+The published benchmark includes SG−HF bias, extent and error maps, hydrographs, all 18 point peaks, and data and figure hashes. Reproduction requires the separately sourced frozen inputs and references. Coarsening trades detail for computational cost. The scores use the original roughness and forcing, without a fitted correction coefficient. [Carlisle results and data requirements](docs/carlisle.md)
 
 ## Method references
 
@@ -53,8 +56,10 @@ The storage and fine-geometry concepts refer to Casulli, [*A high-resolution wet
 ## Use and reproduce
 
 - [Workstation/HPC installation, runs and postprocessing](docs/operations.md)
+- [Self-contained Python rainfall example](docs/operations.md#python-rainfall-example)
+- [Build and inspect a case with your own inputs](docs/custom-case.md)
 - [Method, variables, sources and limits](docs/method.md)
-- [Carlisle reference and data contract](docs/carlisle.md)
+- [Carlisle benchmark and reproduction requirements](docs/carlisle.md)
 - [Validation and distribution acceptance](docs/validation.md)
 
 SGS `h=V/A_coarse` is equivalent depth. Reconstruct fine depth from water level and fine DEM. Coarsening can lose connectivity, path length and velocity-distribution information. CPU/GPU equivalence and HF comparisons do not establish independent observational validity.

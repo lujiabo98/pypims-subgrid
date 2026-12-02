@@ -2,6 +2,8 @@
 
 [English](operations.md) · [首页](../README.zh-CN.md)
 
+在 Windows 或 Linux 上首次安装和运行，请先看 [CPU 快速上手](../README.zh-CN.md#cpu-快速上手)。已有地形和驱动数据时，可按[自定义案例指南](custom-case.zh-CN.md)建立案例。
+
 ## 安装与识别
 
 在 Windows x64 或 Linux x86_64 的 Python 3.10 或 3.11 新环境中，可从 PyPI 安装 0.1.0 二进制包。上游 `pypims` 使用相同的导入名称，须另建环境。
@@ -55,20 +57,44 @@ Linux conda CUDA 包针对 RTX 3090 SASS 路径使用 `__cuda>=12.2`；对应已
 
 ## 合成冒烟
 
-每次使用新的输出目录。ratio 一测试普通网格，ratio 二测试 SGS。预期最终水深为 0.01 m，相对质量残差不超过 1e-6。
+激活已安装软件包的环境，在仓库之外的可写目录运行。每次使用新的案例目录。`ratio=1` 测试普通网格，`ratio=2` 测试亚网格。两项 CPU 测试见 [CPU 快速上手](../README.zh-CN.md#cpu-快速上手)。安装 CUDA 扩展后，按实际分配选择单卡或多卡测试。
 
 ```bash
-pypims-subgrid smoke --backend cpu --threads 4 --ratio 1 --case /work/smoke_cpu_grid
-pypims-subgrid smoke --backend cpu --threads 4 --ratio 2 --case /work/smoke_cpu_sgs
-pypims-subgrid smoke --backend gpu --devices 0 --ratio 2 --case /work/smoke_gpu
-pypims-subgrid smoke --backend mgpu --devices 0 1 --ratio 2 --case /work/smoke_mgpu
+pypims-subgrid smoke --backend gpu --devices 0 --ratio 2 --case smoke-gpu
+pypims-subgrid smoke --backend mgpu --devices 0 1 --ratio 2 --case smoke-mgpu
 ```
 
-工作站只有一张 GPU；仅在分配到足够设备时执行多 GPU 命令。逻辑设备号对应当前进程可见的分配。CPU 始终使用总域，不按每线程划分 GPU 分区。
+查看 `smoke.json` 中的 `"passed": true`。相对于预期 0.01 m 的最终水深误差与相对质量残差均须不超过 `1e-6`。GPU 编号是当前进程可见设备的逻辑编号。多卡测试使用单个节点，且须分配命令所需的可见设备数。
+
+## Python 降雨示例
+
+在快速上手所用的工作目录和虚拟环境中，下载并运行 0.1.0 的示例。脚本会生成细 DEM，通过 `IO.InputHipims` 写入亚网格输入，再调用 CPU 求解器。源码展示了粗化倍数、边界、降雨、时段和测点的配置方式。[示例源码](../examples/sgs/rain_basin.py)
+
+**Windows PowerShell**
+
+```powershell
+Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/lujiabo98/pypims-subgrid/v0.1.0/examples/sgs/rain_basin.py' -OutFile rain_basin.py
+& .\.venv\Scripts\python.exe rain_basin.py --backend cpu --threads 4 --case rain-basin-cpu
+```
+
+**Linux**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lujiabo98/pypims-subgrid/v0.1.0/examples/sgs/rain_basin.py -o rain_basin.py
+./.venv/bin/python rain_basin.py --backend cpu --threads 4 --case rain-basin-cpu
+```
+
+脚本会打印相对于预期 0.01 m 的最大水深误差，并将最终水深栅格写入 `rain-basin-cpu/output/h_100.asc`。如需先检查输入，在命令末尾添加 `--prepare-only` 并使用新案例目录。生成的求解器输入位于案例的 `input/` 目录。
+
+## 常见问题
+
+- **找不到包或命令。** 使用软件包所在环境的解释器或可执行文件。`pypims-subgrid info` 会列出实际原生模块路径和哈希。如果载入了源码目录中的模块或上游 `pypims`，请到源码目录之外运行，并在干净环境重装。
+- **能导入 GPU 后端，但求解启动失败。** 核对配套 CUDA 扩展是否已安装，以及作业是否能看到分配的设备，再用逻辑设备 `0` 跑单卡冒烟。`info` 检查原生模块能否导入，冒烟测试会实际使用已分配的设备。
+- **案例目录已存在。** 给 `--case` 指定新目录，保留原输出便于对比。
 
 ## Carlisle 运行
 
-导入冻结输入包及其逐文件清单。包内为 `Coarse_25m/input` 至 `Coarse_200m/input`；细 DEM、HF 序列和观测为独立参照。每个运行根目录选择一种后端，完整评价前重复运行 25、50、100、200 m。
+以下命令需要另行取得冻结输入包及逐文件 SHA-256 清单。公开仓库与 0.1.0 发布资产提供基准文档和软件包。运行前须取得有权使用的数据并按要求提供清单。数据包包含 `Coarse_25m/input` 至 `Coarse_200m/input`。完整评价还需单独的细 DEM、HF 序列和评价点文件，观测为可选项。每个运行根目录选择一种后端，完整评价前运行四档网格。[Carlisle 数据要求](carlisle.zh-CN.md#输入清单)
 
 ```bash
 pypims-subgrid carlisle run --bundle /data/carlisle_inputs --manifest /data/carlisle_inputs/manifest.json --resolution 25 --case /work/carlisle_cpu/Coarse_25m --backend cpu --threads 16
@@ -80,18 +106,22 @@ pypims-subgrid carlisle run --bundle /data/carlisle_inputs --manifest /data/carl
 
 输出包含 `provenance.json`、`output/mass_balance.csv`、状态／测站文件及父目录统一 `results.json`。CPU 额外输出 `cpu_run_receipt.json`。多 GPU 按全局物理格所有权拼接输出，不重复统计晕区，不把内部接口当外边界。发布结果须保留实际二进制与输入哈希。
 
-Windows 使用相同命令，将 `/data`、`/work` 替换为站点路径，例如指向输入包和新 F 盘运行根目录的变量。正式工作站配置为 16 个 CPU 线程。私有主机地址和认证信息留在本地站点配置中。
+Windows 使用相同的可执行命令，将 `/data`、`/work` 替换为 PowerShell 可访问的路径。带空格的路径须加引号。按本次运行可用的 CPU 资源设置 `--threads`。工作站验收使用了 16 个线程。
 
 ## Slurm
 
-使用 `scripts/` 中 CPU／GPU 模板。申请单节点单任务；CPU 申请 48 CPU，不申请 GPU。hcpu48 和 hcpu48y 使用同一 CPU 模板。本站错误的 RealMemory 值不代表实际物理内存；在分配内核查物理内存、cgroup 和亲和性。GPU 模板按 N 精确申请设备，并使用已分配逻辑设备号。调度包装器使用其支持的字面分区指令。
+CPU 和 GPU 模板均在单节点单任务内运行 Carlisle 的四档网格。请复制所需模板，按集群配置设置分区、时限、CPU 资源和独占选项。CPU 模板用 `SLURM_CPUS_PER_TASK` 设置 OpenMP 线程，无需申请 GPU。GPU 模板须按需要申请设备数，如设置了 `SGS_GPUS`，其值须与实际分配一致。模板使用 `CUDA_VISIBLE_DEVICES` 所对应的逻辑设备号。[CPU 模板](../scripts/carlisle_cpu.slurm) · [GPU 模板](../scripts/carlisle_gpu.slurm)
+
+将调整后的脚本按下列名称保存，再从脚本所在目录提交。`SGS_ENV` 指向已安装的运行环境前缀，`SGS_BUNDLE` 指向包含 `manifest.json` 的输入目录，`SGS_OUTPUT` 为每种后端各自的新运行根目录。下列 GPU 命令以双卡为例。
 
 ```bash
-sbatch scripts/carlisle_cpu.slurm
-sbatch scripts/carlisle_gpu.slurm
+export SGS_ENV=/work/envs/sgs
+export SGS_BUNDLE=/data/carlisle_inputs
+SGS_OUTPUT=/work/runs/carlisle_cpu sbatch ./carlisle_cpu_site.slurm
+SGS_OUTPUT=/work/runs/carlisle_gpu SGS_GPUS=2 sbatch ./carlisle_gpu_site.slurm
 ```
 
-将模板复制为私有站点文件，替换分区、环境、输入和输出路径。学校验收配置为 48 CPU 线程。N GPU 可配置，未实现跨节点 MPI。四／八 GPU 映射在对应硬件验收前仍仅有逻辑测试。
+公开模板默认值来自河海大学验收配置。CPU 验收使用 `hcpu48` 或 `hcpu48y` 分区的 48 线程，双卡 GPU 模板示例使用 `hgpu2`。在实际分配内核查可用内存与 CPU 亲和性。多卡运行限于单节点。完整事件证据覆盖单卡和双卡，四卡和八卡已有分区逻辑测试。
 
 ## 后处理
 

@@ -2,7 +2,7 @@
 
 [简体中文](carlisle.zh-CN.md) · [Operations](operations.md)
 
-The frozen example compares independent 5 m HF with 25/50/100/200 m SGS (5/10/20/40 times coarsening). The event is 245700 s with 274 saved frames at 900 s, CFL 0.0625, 1000 hydraulic levels, Manning n=0.055, 0.03 m wet threshold and SG−HF bias. Physics, source support and observation offsets remain frozen.
+The frozen research benchmark compares an independent 5 m HF simulation with 25/50/100/200 m SGS (5/10/20/40 times coarsening). The event is 245700 s with 274 saved frames at 900 s, CFL 0.0625, 1000 hydraulic levels, Manning n=0.055, 0.03 m wet threshold and SG−HF bias. Physics, source support and observation offsets remain frozen.
 
 | Grid m | Coarsening | Common-domain maximum-depth RMSE m | HF-wet bias SG−HF m | Maximum-extent CSI |
 |---|---:|---:|---:|---:|
@@ -15,7 +15,9 @@ The frozen example compares independent 5 m HF with 25/50/100/200 m SGS (5/10/20
 
 The figure and table share the accepted canonical research event `ngpu-canonical-c6-full`; [numeric provenance and figure hashes](figures/carlisle/baseline-data.json) identify that event.
 
-The table reports SGS error against the HF research baseline. The [0.1.0 binary checks](validation.md) compare CPU and GPU on all four SGS grids using the same frozen inputs. Independent stage observations are evaluated separately and retain their legacy datum limitations. Large DEM, HF and observation datasets are not redistributed by the code license; obtain permitted data separately and verify their hashes. The repository's synthetic smoke requires no external research data.
+The table reports SGS error against the HF research baseline. The [0.1.0 binary checks](validation.md) compare CPU and GPU on all four SGS grids using the same frozen inputs. Independent stage observations are evaluated separately and retain their legacy datum limitations.
+
+The repository and 0.1.0 release assets publish the benchmark results, figures and data contract. Reproduction requires a separately obtained frozen input bundle, its per-file manifest, and the reference data specified below. Obtain permission to use the required datasets and verify their hashes. A runnable test that generates its own inputs is available in the [CPU quick start](../README.md#quick-start-on-cpu).
 
 ## Input manifest
 

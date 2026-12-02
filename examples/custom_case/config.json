@@ -1,0 +1,14 @@
+{
+  "dem": null,
+  "inflow": "inflow.csv",
+  "crs": "EPSG:27700",
+  "vertical_datum": "synthetic local datum (m)",
+  "inlet_extent": [[399999, 300009], [400009, 300071]],
+  "inlet_direction_xy": [1, 0],
+  "outlet_extent": [[400111, 300009], [400121, 300071]],
+  "gauges": [[400052.5, 300042.5], [400102.5, 300042.5]],
+  "manning": 0.035,
+  "initial_depth_m": 0.15,
+  "end_time_s": 300,
+  "output_interval_s": 30
+}
